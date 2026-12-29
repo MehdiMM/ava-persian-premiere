@@ -9,10 +9,18 @@ const seq={sequenceID:1,end:String(15*254016000000),timebase:254016000000/25,
  getSelection:()=>selected,getInPoint:()=>marks[0],getOutPoint:()=>marks[1],
  getExportFileExtension:()=> 'wav',
  exportAsMediaDirect(w,preset,mode){assert.equal(mode,0);exportsMade++;fs.copyFileSync(process.argv[2],w);return true},
- createCaptionTrack(item,at){assert.equal(at,0);imports.push(item.getMediaPath());return true}
+ getSettings(){return {videoFrameWidth:360,videoFrameHeight:640}}
 };
+let relinks=0;
+const video={clips:{numItems:0},isMuted:()=>false,overwriteClip(item,at){
+ assert.equal(at,'0'); assert.equal(this.clips.numItems,0);
+ this.clips[0]={projectItem:item,start:{seconds:0},end:{seconds:15}};this.clips.numItems=1;
+}};
+seq.videoTracks={numTracks:1,0:video};
 const app={path:'C:/Program Files/Adobe/Adobe Premiere Pro 2027',project:{documentID:'fake',rootItem:{children:{numItems:0}},activeSequence:seq,
- importFiles([file],_,bin){bin.children[bin.children.numItems++]={name:path.basename(file),getMediaPath:()=>file};return true}}};
+ sequences:{numSequences:1,0:seq},
+ importFiles([file],_,bin){imports.push(file);bin.children[bin.children.numItems++]={nodeId:'ava1',name:path.basename(file),getMediaPath:()=>file,
+ canChangeMediaPath:()=>true,changeMediaPath(f){file=f;relinks++;}};return true}}};
 const host=vm.createContext({app,File:function(f){this.fsName=f;this.exists=fs.existsSync(f);this.name=path.basename(f)},ProjectItemType:{BIN:2}});
 function run(file,ctx){vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx)}
 run('host.jsx',host);
@@ -37,12 +45,16 @@ for(let limit=3;limit<=10;limit++){
 words[2].text+='؟';
 assert.equal(fmt.captions(input,.04,0).length,2);
 assert.equal(fmt.captions(input,.04,5)[3].text,'چهار');
-for(const f of ['IRANSans','IRANYekan','B Yekan','Tahoma'])assert(fmt.ttml(cues,f).includes('fontFamily="'+f+'"'));
-console.log('Scope, timing, sentence boundaries, all group sizes and font metadata passed.');
+assert.deepEqual(fmt.merge(input,[[2,4]],[]).map(p=>[p.start,p.end]),[[1,2],[4,5]]);
+console.log('Scope, timing, sentence boundaries, all group sizes and range merging passed.');
 async function integration(){
  const els={},storage={avaWav:process.argv[2]},tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'ava-test-'));
- const ctx=vm.createContext({setInterval(){},window:{cep_node:{process,require:m=>m==='os'?{homedir:()=>tmp,tmpdir:()=>tmp}:require(m)},__adobe_cep__:{evalScript:(s,cb)=>cb(vm.runInContext(s,host))}},location:{href:url.pathToFileURL(path.join(root,'index.html')).href},document:{getElementById:id=>els[id]??={value:({mode:'sentence',font:'',count:'5'})[id],style:{},removeAttribute(){},setAttribute(){}}},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}});
+ const ctx=vm.createContext({setInterval(){},setTimeout,window:{
+ AvaUI:{keys:[],tr:(en)=>en,values:()=>({font:'Tahoma'})},
+ AvaLooks:{draw:()=>({data:Buffer.alloc(360*30*4,255),top:480})},
+ cep_node:{process,require:m=>m==='os'?{homedir:()=>tmp,tmpdir:()=>tmp}:require(m)},__adobe_cep__:{evalScript:(s,cb)=>cb(vm.runInContext(s,host))}},location:{href:url.pathToFileURL(path.join(root,'index.html')).href},document:{createElement:()=>({}),getElementById:id=>els[id]??={value:({mode:'sentence',font:'',count:'5'})[id],style:{},removeAttribute(){},setAttribute(){}}},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}});
  run('panel.js',ctx);
+ ctx.document.getElementById('mode');
  await els.go.onclick();
  assert.equal(imports.length,1,els.status.textContent);
  const dir=path.dirname(imports[0]);
@@ -50,9 +62,34 @@ async function integration(){
  assert(actual.some(w=>w.start<4)&&actual.some(w=>w.start>=10));
  assert(actual.every(w=>(w.start>=1&&w.end<=4)||(w.start>=10&&w.end<=14)));
  assert.deepEqual(marks,[3,8]);
- els.mode.value='build';els.font.value='IRANYekan';await els.apply.onclick();
- assert.equal(imports.length,2,els.status.textContent);assert.equal(exportsMade,1);
- assert(fs.readFileSync(imports[1],'utf8').includes('tts:fontFamily="IRANYekan"'));
+ const original=video.clips[0];
+ els.mode.value='build';
+ await els.apply.onclick();
+ assert.equal(relinks,1,els.status.textContent);
+ const replacement=original.projectItem.getMediaPath();
+ assert.notEqual(replacement,imports[0]);assert(fs.existsSync(replacement+'.json'));
+ run('panel.js',ctx);
+ await ctx.window.AvaUI.onApply();
+ assert.equal(relinks,2,els.status.textContent);assert.equal(imports.length,1);assert.equal(exportsMade,1);
+ assert.equal(video.clips[0],original);assert.equal(video.clips.numItems,1);
+ selected=[original];assert.equal(scope(),'marks|0.04|3,8');
+ video.clips[1]=original;video.clips.numItems=2;
+ await ctx.window.AvaUI.onApply();assert.match(els.status.textContent,/Multiple Ava/);
+ video.clips.numItems=1;video.clips[0]={projectItem:{getMediaPath:()=> 'other.mov'}};
+ await ctx.window.AvaUI.onApply();assert.match(els.status.textContent,/empty/);
+ assert.equal(imports.length,1);assert.equal(relinks,2);
+ video.clips.numItems=0;
+ ctx.window.cep={fs:{showOpenDialog:()=>({err:0,data:[path.join(dir,'Words.json')]})}};
+ ctx.window.confirm=()=>true;
+ await els.reuse.onclick();
+ assert.equal(imports.length,2,els.status.textContent);assert.equal(video.clips.numItems,1);
+ assert.equal(exportsMade,1);
+ await els.reuse.onclick();assert.equal(imports.length,2);
+ const current=video.clips[0].projectItem;
+ app.project.sequences.numSequences=2;app.project.sequences[1]=seq;
+ await els.apply.onclick();assert.match(els.status.textContent,/shared/);
+ assert.equal(current,video.clips[0].projectItem);
+ assert.equal(relinks,2);
  assert(!els.preview);
  console.log('Real engine + simulated host passed:',dir);
 }

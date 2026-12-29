@@ -62,13 +62,18 @@ function srt(cues) {
     return cues.map((c,i)=> (i+1)+'\n'+stamp(c.start).replace('.',',')+' --> '+
         stamp(c.end).replace('.',',')+'\n'+c.text+'\n').join('\n');
 }
-function ttml(cues,font) {
-    const escape = s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    return '<?xml version="1.0" encoding="UTF-8"?>\n'+
-        '<tt xmlns="http://www.w3.org/ns/ttml" xmlns:tts="http://www.w3.org/ns/ttml#styling" xml:lang="fa">\n'+
-        '<head><styling><style xml:id="ava" tts:fontFamily="'+escape(font)+'" tts:color="white" tts:textAlign="center" tts:direction="rtl" tts:unicodeBidi="embed"/></styling>'+
-        '<layout><region xml:id="lower" tts:origin="5% 60%" tts:extent="90% 32%" tts:displayAlign="after"/></layout></head>\n'+
-        '<body region="lower"><div>\n'+cues.map(c=>'<p style="ava" begin="'+stamp(c.start)+'" end="'+stamp(c.end)+'">'+escape(c.text)+'</p>').join('\n')+
-        '\n</div></body></tt>\n';
+// A new recognition replaces only its selected time spans. Preserve other captions.
+function merge(previous,ranges,parts){
+    let keep=previous;
+    for(const [a,b] of ranges){
+        keep=keep.flatMap(p=>{
+            if(p.end<=a || p.start>=b)return [p];
+            return [[p.start,a],[b,p.end]].filter(([x,y])=>x<y).map(([start,end])=>({
+                start,end,words:p.words.filter(w=>w.start>=start && w.start<end)
+                    .map(w=>({...w,end:Math.min(end,w.end)}))
+            })).filter(p=>p.words.length);
+        });
+    }
+    return keep.concat(parts).sort((a,b)=>a.start-b.start);
 }
-module.exports={captions,stamp,srt,ttml};
+module.exports={captions,stamp,srt,merge};

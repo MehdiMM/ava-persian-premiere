@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.2.0
+
+- Replaced repeated caption imports with one transparent video clip. Style changes relink that clip and preserve its center anchor.
+- Added Classic, Pop, Mint and Neon presets, custom colors, outline, background opacity, font size, bold and shadow.
+- Added English and right-to-left Persian controls with a saved language preference.
+- Added reuse of Words.json and preserved timings outside a new transcription range.
+- The styled clip uses QuickTime Animation with alpha. An editable SRT remains available separately.
+
 ## v1.1.0
 
 - Automatic range selection with visible times. Selected clips override marks, then In / Out takes priority over the full sequence.

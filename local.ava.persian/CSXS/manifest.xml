@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="local.ava.persian" ExtensionBundleVersion="1.1.0" ExtensionBundleName="Ava Persian">
-  <ExtensionList><Extension Id="local.ava.persian.panel" Version="1.1.0"/></ExtensionList>
+<ExtensionManifest Version="7.0" ExtensionBundleId="local.ava.persian" ExtensionBundleVersion="1.2.0" ExtensionBundleName="Ava Persian">
+  <ExtensionList><Extension Id="local.ava.persian.panel" Version="1.2.0"/></ExtensionList>
   <ExecutionEnvironment>
     <HostList><Host Name="PPRO" Version="[22.0,99.9]"/></HostList>
     <LocaleList><Locale Code="All"/></LocaleList>
@@ -17,7 +17,7 @@
         <Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
         <UI>
           <Type>Panel</Type><Menu>Ava Persian</Menu>
-          <Geometry><Size><Height>510</Height><Width>350</Width></Size><MinSize><Height>220</Height><Width>270</Width></MinSize></Geometry>
+          <Geometry><Size><Height>620</Height><Width>365</Width></Size><MinSize><Height>220</Height><Width>270</Width></MinSize></Geometry>
         </UI>
       </DispatchInfo>
     </Extension>

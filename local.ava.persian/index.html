@@ -5,34 +5,46 @@
 <link rel="stylesheet" href="style.css">
 <title>Ava Persian</title></head>
 <body>
-<header><svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path d="M3 13v6M10 7v18M17 3v26M24 9v14M31 13v6" stroke="currentColor" fill="none" stroke-width="3.6" stroke-linecap="round"/></svg><h1>Ava</h1><b lang="fa" dir="rtl">فارسی</b></header>
-<div class="row"><span>TinyASR</span><span>On device · 1.1.0</span></div>
-<nav><button id="speechTab" aria-pressed="true">Transcribe</button><button id="styleTab" aria-pressed="false">Style</button></nav>
+<header><svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path d="M3 13v6M10 7v18M17 3v26M24 9v14M31 13v6" stroke="currentColor" fill="none" stroke-width="3.6" stroke-linecap="round"/></svg><h1>Ava</h1><div id="languages" dir="ltr"><button id="en">EN</button><button id="fa">FA</button></div></header>
+<div class="row"><span>TinyASR</span><span data-fa="روی دستگاه · ۱.۲.۰">On device · 1.2.0</span></div>
+<nav><button id="speechTab" aria-pressed="true" data-fa="زیرنویس">Transcribe</button><button id="styleTab" aria-pressed="false" data-fa="استایل">Style</button></nav>
 <main>
 <section id="speech">
-<div class="row"><strong>Timeline range</strong><span id="scope">Checking…</span></div>
-<div id="times"></div>
-<label class="row" for="mode">Caption display
-<select id="mode"><option value="sentence">Full sentence</option><option value="build">Build word by word</option></select></label>
+<div class="row"><strong data-fa="بازه‌ی تایم‌لاین">Timeline range</strong><span id="scope">…</span></div>
+<div id="times" dir="ltr"></div>
+<label class="row" for="mode"><span data-fa="نمایش زیرنویس">Caption display</span>
+<select id="mode"><option value="sentence" data-fa="جمله‌ی کامل">Full sentence</option><option value="build" data-fa="کلمه‌به‌کلمه">Build word by word</option></select></label>
 <div id="slider" hidden>
-<label class="row" for="count">Words per group <strong id="value">5</strong></label>
+<label class="row" for="count"><span data-fa="تعداد کلمه در هر گروه">Words per group</span><strong id="value">5</strong></label>
 <input id="count" type="range" min="3" max="10" value="5">
-<small>Each word stays visible until the group ends.</small>
+<small data-fa="هر کلمه تا پایان گروه روی تصویر می‌مونه.">Each word stays visible until the group ends.</small>
 </div>
-<button id="go">Transcribe</button>
+<button id="go" data-fa="ساخت زیرنویس">Transcribe</button>
+<small class="note" data-fa="برای اولین بار، بالای ویدیو یه ترک ویدیویی خالی بذار. زیرنویس‌های قدیمی آوا رو از تایم‌لاین بردار.">Leave an empty video track above your footage for the first run. Remove old Ava caption tracks before upgrading.</small>
+<button id="reuse" data-fa="استفاده از زمان‌بندی قبلی (Words.json)">Use saved timings (Words.json)</button>
 </section>
 <section id="style" hidden>
-<label class="row" for="font">Caption font
-<select id="font"><option value="">Premiere default</option><option>IRANSans</option><option>IRANYekan</option><option>B Yekan</option><option>Tahoma</option></select></label>
-<div id="sample" dir="rtl" lang="fa">هر کلمه در زمان خودش</div>
-<small id="hint">Choose a font for the next run or make a new track from the last run. Hide the old track in Premiere.</small>
-<button id="apply" disabled>Add styled copy</button>
+<canvas id="sample" width="640" height="135"></canvas>
+<div class="row"><strong data-fa="استایل‌های ریلز">Reel presets</strong><small data-fa="با یک کلیک اعمال کن">Click to apply</small></div>
+<div id="looks"><button id="look0"></button><button id="look1"></button><button id="look2"></button><button id="look3"></button></div>
+<label class="row"><span data-fa="فونت">Font</span>
+<select id="font"><option>IRANSans</option><option>IRANYekan</option><option>B Yekan</option><option>Tahoma</option></select></label>
+<div class="colors">
+<label><input id="color" type="color"><span data-fa="متن">Text</span></label>
+<label><input id="edge" type="color"><span data-fa="دورخط">Outline</span></label>
+<label><input id="box" type="color"><span data-fa="پس‌زمینه">Box</span></label>
+</div>
+<label class="adjust"><span data-fa="اندازه">Size</span><input id="size" type="range" min="2" max="10" step=".5"><output id="sizeOut"></output></label>
+<label class="adjust"><span data-fa="ضخامت دورخط">Outline</span><input id="stroke" type="range" min="0" max="14"><output id="strokeOut"></output></label>
+<label class="adjust"><span data-fa="تیرگی زمینه">Box opacity</span><input id="opacity" type="range" min="0" max="100"><output id="opacityOut"></output></label>
+<div class="row"><label><input id="bold" type="checkbox"><span data-fa="ضخیم">Bold</span></label><label><input id="shadow" type="checkbox"><span data-fa="سایه">Shadow</span></label></div>
+<button id="apply" data-fa="اعمال روی همه‌ی زیرنویس‌ها">Apply to all captions</button>
 </section>
 <progress id="progress" max="100" hidden></progress>
-<p id="status" role="status">Selected time ranges take priority over In / Out. All audible tracks are included.</p>
-<button id="stop" class="secondary" hidden>Cancel transcription</button>
-<button id="show" class="secondary" hidden>Show files</button>
+<p id="status" role="status"></p>
+<button id="stop" class="secondary" hidden data-fa="لغو">Cancel</button>
+<button id="show" class="secondary" hidden data-fa="نمایش فایل‌ها">Show files</button>
 </main>
-<footer><span id="preset">WAV preset · Auto</span><button id="browse">Choose…</button><input id="pick" type="file" accept=".epr" hidden></footer>
-<script src="panel.js"></script>
+<footer><span id="preset"></span><button id="browse" data-fa="انتخاب…">Choose…</button><input id="pick" type="file" accept=".epr" hidden></footer>
+<script src="looks.js"></script><script src="ui.js"></script><script src="panel.js"></script>
 </body></html>

@@ -1,13 +1,19 @@
-Ava Persian 1.1.0 for Windows x64
+Ava Persian 1.2.0 for Windows x64
 
 Close Premiere. Copy the complete local.ava.persian folder into
 C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\
 Keep engine\recognize.exe, engine\fa.tzf and engine\vad.onnx together.
 This unsigned development panel requires CEP development mode.
 
-Open Premiere > Window > Extensions > Ava Persian. Check for 1.1.0.
+Leave one empty, unlocked video track above your footage for the first run. If upgrading, remove the old Ava native captions from the timeline once. Choose Use saved timings and select that sequence’s original Words.json to skip transcription. Ava cannot automatically identify or delete older native captions.
+
+Open Premiere > Window > Extensions > Ava Persian. Check for 1.2.0.
 Select clips or mark In and Out, check the displayed range, then click Transcribe. Selected time ranges override marks. Without either, Ava uses the full sequence. Leave the timeline unchanged until the captions appear.
 If asked for a preset, select Waveform Audio 48kHz 16-bit.epr in Premiere's MediaIO\systempresets\3F3F3F3F_57415645 folder.
+
+Ava renders one transparent QuickTime clip aligned to the sequence. Style updates that clip in place, keeping the text horizontally centered at 78% of frame height. Click Classic, Pop, Mint or Neon to restyle all captions. Customize font, size, text and outline colors, stroke width, box color and opacity, bold and shadow, then click Apply to all captions. A preset chosen before transcription becomes the starting style.
+
+The overlay is a video clip. To edit text with Premiere’s native caption tools, use Persian.srt separately and disable the overlay to avoid duplicates. Keep the MOV and its matching MOV.json together. Each update writes a new media file and relinks the same timeline clip. Do not delete media referenced by saved projects.
 
 Audio stays local. Allow about 700 MB of temporary disk space per hour.
 Show files opens %USERPROFILE%\Videos\Ava Persian. Keep Persian.srt in place.
@@ -21,6 +27,8 @@ For licenses and rebuild instructions see local.ava.persian\NOTICE.txt.
 C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 
 
+قبل از اولین اجرا، بالای ویدیوت یه ترک ویدیویی خالی و بدون قفل بذار. اگه از نسخه‌ی قبلی زیرنویس داری، اول زیرنویس‌های قدیمی آوا رو از تایم‌لاین بردار. بعدش برای استفاده از همون زمان‌بندی، «استفاده از زمان‌بندی قبلی» رو بزن و فایل Words.json همون سکانس رو انتخاب کن.
+
 پریمیر رو دوباره باز کن، از منوی Window → Extensions → Ava Persian برو توی آوا و سکانست رو باز کن. Transcribe رو بزن و پوف! زیرنویس فارسی روی تایم‌لاینته. ✨
 
 بالای دکمه‌ی Transcribe یه تیک می‌بینی که نشون می‌ده آوا کدوم قسمت رو زیرنویس می‌کنه.
@@ -33,6 +41,8 @@ C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 
 برای زیرنویس ریلز، Build word by word رو انتخاب کن. با اسلایدر مشخص کن چند کلمه کنار هم بمونن. مثلاً اگه بذاری روی ۵، هر کلمه که گفته می‌شه به قبلی‌ها اضافه می‌شه و بعد از پنج کلمه گروه بعدی شروع می‌شه. اگه می‌خوای جمله یه‌جا بیاد، Full sentence رو بزن.
 
-برای عوض کردن فونت، بعد از زیرنویس توی تب Style فونت رو انتخاب کن و Add styled copy رو بزن. آوا از روی زمان‌بندی قبلی یه ترک جدید می‌سازه. ترک قبلی رو مخفی کن. اگه پریمیر فونت رو عوض نکرد، زیرنویس‌ها رو انتخاب کن و توی Properties فونت رو تنظیم کن.
+با دکمه‌ی FA بالای پنل، منوها فارسی می‌شن. توی تب استایل روی کلاسیک، پاپ، نعنایی یا نئون بزن تا همه‌ی زیرنویس‌ها یک‌جا عوض بشن. برای تغییر بیشتر، فونت، اندازه، رنگ متن، دورخط، پس‌زمینه و سایه رو تنظیم کن و «اعمال روی همه‌ی زیرنویس‌ها» رو بزن. جای متن وسط تصویر، نزدیک پایین کادر، ثابت می‌مونه.
+
+آوا یه کلیپ ویدیویی شفاف می‌سازه و هر بار همون کلیپ رو به‌روز می‌کنه. برای ویرایش متن، فایل Persian.srt رو جدا ذخیره می‌کنه. فایل MOV و فایل زمان‌بندی کنارش رو نگه دار.
 
 اگه آوا توی منو نبود، ممکنه لازم باشه حالت توسعه‌ی CEP رو فعال کنی.

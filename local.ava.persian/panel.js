@@ -11,8 +11,41 @@
     const engine = isWin ? path.join(__dirname, 'engine', 'recognize.exe') : path.join(__dirname, 'engine', 'recognize');
     const el = id => document.getElementById(id);
     let task, folder, cancel = false;
+    const messages={
+        "Relink the existing Ava MOV first.":"اول فایل ویدیوی قبلی آوا رو دوباره به پریمیر وصل کن.",
+        "Open a sequence in Premiere first.":"اول یه سکانس توی پریمیر باز کن.",
+        "The sequence changed. Use the saved SRT to add captions manually.":"سکانس عوض شده. دوباره امتحان کن.",
+        "Multiple Ava overlays. Keep only one.":"چند تا کلیپ آوا پیدا شد. فقط یکی رو نگه دار.",
+        "Unlock the Ava video track.":"قفل ترک ویدیویی آوا رو باز کن.",
+        "Add an empty, unlocked video track above your footage.":"بالای ویدیو یه ترک ویدیویی خالی و بدون قفل اضافه کن.",
+        "This Ava clip is shared by multiple timelines. Make it independent first.":"این کلیپ آوا توی چند تایم‌لاین مشترکه. اول اون‌ها رو مستقل کن.",
+        "Open a sequence with audio.":"یه سکانس صدا‌دار باز کن.",
+        "Could not read the timeline selection.":"خوندن انتخاب تایم‌لاین ممکن نشد.",
+        "Select a video or audio clip.":"یه کلیپ صوتی یا ویدیویی انتخاب کن.",
+        "Check the sequence In and Out marks.":"نقطه‌های ورود و خروج رو بررسی کن.",
+        "Check timeline marks.":"نقطه‌های ورود و خروج رو بررسی کن.",
+        "The selected range changed. Click Transcribe again.":"بازه تغییر کرد. دوباره ساخت زیرنویس رو بزن.",
+        "Premiere could not export audio. Check the sequence and WAV preset.":"خروجی صدا گرفته نشد. سکانس و تنظیمات WAV رو چک کن.",
+        "Timeline changed. Try again.":"تایم‌لاین تغییر کرد. دوباره امتحان کن.",
+        "Premiere cannot relink this clip.":"پریمیر نمی‌تونه فایل این کلیپ رو عوض کنه.",
+        "Premiere could not update the clip.":"پریمیر نتونست کلیپ رو به‌روز کنه.",
+        "Premiere could not import the MOV.":"پریمیر نتونست فایل MOV رو وارد کنه.",
+        "Premiere could not place the clip. Check the video track.":"کلیپ روی تایم‌لاین قرار نگرفت. ترک ویدیو رو چک کن.",
+        "Reading timeline…":"دارم تایم‌لاین رو می‌خونم…",
+        "Mixing timeline audio…":"دارم صداها رو ترکیب می‌کنم…",
+        "Loading TinyASR…":"در حال بارگذاری TinyASR…",
+        "Cancelled.":"لغو شد.",
+        "No speech detected in the selected audio.":"توی صدای انتخاب‌شده گفتاری پیدا نشد.",
+        "Choose a Waveform Audio .epr preset below, then retry.":"پایین پنل یه فایل تنظیمات Waveform Audio با پسوند epr انتخاب کن.",
+        "Choose an Adobe Waveform Audio .epr preset.":"فایل تنظیمات Waveform Audio رو انتخاب کن.",
+        "Premiere did not respond. Reopen the panel.":"پریمیر جواب نداد. پنل رو دوباره باز کن.",
+        "Invalid video dimensions.":"ابعاد ویدیو معتبر نیست.",
+        "Overlay exceeds 4 GB.":"حجم ویدیوی زیرنویس بیشتر از ۴ گیگابایته.",
+        "Sequence duration exceeds MOV time scale.":"مدت سکانس برای ساخت MOV زیادی طولانیه."
+    };
+    const translate=text=>tr(text,messages[text]||text);
     function status(text, fail) {
-        el('status').textContent = text;
+        el('status').textContent = translate(text);
         el('status').className = fail ? 'error' : '';
     }
     function host(fn, ...args) {
@@ -61,12 +94,12 @@
     }
     function showPreset() {
         const saved = localStorage.getItem('avaWav');
-        el('preset').textContent = saved ? path.basename(saved) : 'WAV preset · Auto';
-        el('preset').title = saved || 'Use the built-in Premiere Waveform Audio preset';
+        el('preset').textContent = saved ? path.basename(saved) : tr('WAV preset · Auto','تنظیمات خودکار WAV');
+        el('preset').title = saved || tr('Use the built-in Premiere Waveform Audio preset','تنظیمات صدای پیش‌فرض پریمیر');
     }
     // Full spawn failure text for the panel: code (ENOENT, EACCES…), message and the resolved path.
     function spawnError(e) {
-        return Error('Could not start the speech engine.\n' + (e.code ? e.code + ': ' : '') + e.message +
+        return Error(tr('Could not start the speech engine.','موتور تشخیص گفتار اجرا نشد.')+'\n' + (e.code ? e.code + ': ' : '') + e.message +
             '\nPath: ' + engine + (fs.existsSync(engine) ? '' : '\n(No file exists at this path.)'));
     }
     function recognize(wav,out,start,end,index,total) {
@@ -82,42 +115,18 @@
                 rest = parts.pop();
                 for (const n of parts) if (/^\d+\r?$/.test(n)) {
                     el('progress').value = (100*index+Number(n))/total;
-                    status('Transcribing Persian · '+Math.round(el('progress').value)+'%');
+                    status(tr('Transcribing Persian · ','ساخت زیرنویس فارسی · ')+Math.round(el('progress').value)+'%');
                 }
             });
             proc.once('error',e => reject(spawnError(e)));
             proc.once('close',(code,signal) => code === 0 && !cancel ? resolve() :
                 reject(Error(cancel ? 'Cancelled.' : error.trim() ||
-                    'The speech engine stopped early (' + (signal || 'exit code ' + code) + ').\nPath: ' + engine)));
+                    tr('The speech engine stopped early (','موتور تشخیص گفتار متوقف شد (') + (signal || 'exit code ' + code) + ').\nPath: ' + engine)));
         });
     }
     const fmt = node(path.join(root,'captions.js'));
-    let last, busy=false, polling=false, shown;
-    const fonts = ['IRANSans','IRANYekan','B Yekan','Tahoma'];
-    function tab(style) {
-        el('speech').hidden=style;
-        el('style').hidden=!style;
-        el('styleTab').setAttribute('aria-pressed',String(style));
-        el('speechTab').setAttribute('aria-pressed',String(!style));
-    }
-    el('styleTab').onclick=()=>tab(true);
-    el('speechTab').onclick=()=>tab(false);
-    function options() {
-        el('slider').hidden=el('mode').value!=='build';
-        el('value').textContent=el('count').value;
-        const font=el('font').value;
-        el('sample').style.fontFamily=font || 'sans-serif';
-        el('hint').textContent=font
-            ? 'Use this font on the next run or add a new track from the last run. Hide the old track. Premiere may override XML fonts.'
-            : 'Use Premiere styling. Add a copy to change the display mode without transcribing again.';
-        for(const key of ['mode','count','font']) localStorage.setItem('ava-'+key,el(key).value);
-    }
-    for(const key of ['mode','count','font']) {
-        const val=localStorage.getItem('ava-'+key);
-        if(val) el(key).value=val;
-        el(key).oninput=el(key).onchange=options;
-    }
-    options();
+    let busy=false, polling=false, shown;
+    const ui=window.AvaUI, tr=ui.tr;
     function parse(reply) {
         const [id,app,raw]=reply.replace(/\r/g,'').split('\n');
         const [mode,frame,spans]=raw.split('|');
@@ -127,7 +136,7 @@
     }
     function display(info) {
         shown=info;
-        el('scope').textContent='✓ '+({selection:'Selection',marks:'In / Out',full:'Full sequence'})[info.mode];
+        el('scope').textContent='✓ '+({selection:tr('Selection','انتخاب'),marks:tr('In / Out','ورود و خروج'),full:tr('Full sequence','کل سکانس')})[info.mode];
         el('times').textContent=info.ranges.map(pair=>pair.map(fmt.stamp).join(' → ')).join('\n');
     }
     async function poll() {
@@ -135,49 +144,120 @@
         polling=true;
         try {
             const info=parse(await host('info'));
-            if(!busy && (!shown||shown.raw!==info.raw||shown.id!==info.id)) display(info);
+            if(!busy && (!shown||shown.raw!==info.raw||shown.id!==info.id)){
+                const switched=!shown || shown.id!==info.id;
+                display(info);
+                if(switched){
+                    el('show').hidden=true;
+                    try{
+                        const previous=(await host('overlay',info.id)).replace(/\r/g,'').split('\n')[4];
+                        if(!busy && shown===info && previous && fs.existsSync(previous+'.json')){
+                            const saved=JSON.parse(fs.readFileSync(previous+'.json','utf8'));
+                            if(saved.ava===120 && saved.style && !el('speech').hidden){
+                                ui.load(saved.style);
+                                el('mode').value=saved.limit?'build':'sentence';
+                                if(saved.limit)el('count').value=String(saved.limit);
+                                el('mode').oninput();
+                                folder=path.dirname(previous);
+                                el('show').hidden=false;
+                            }
+                        }
+                    }catch(_){ /* A new sequence may not have an empty overlay track yet. */ }
+                }
+            }
         } catch(e) {
-            if(!busy){shown=null;el('scope').textContent='—';el('times').textContent=e.message;}
+            if(!busy){shown=null;el('scope').textContent='—';el('times').textContent=translate(e.message);}
         } finally {polling=false;}
     }
+    ui.onLanguage=()=>{showPreset();if(shown)display(shown);else poll();if(!busy)status('');};
     poll();
     setInterval(poll,700);
+    const movie=node(path.join(root,'movie.js'));
     function lock(value) {
         busy=value;
-        for(const key of ['go','browse','font','mode','count'])el(key).disabled=value;
-        el('apply').disabled=value||!last;
+        for(const key of ['go','browse','mode','count','reuse','apply','look0','look1','look2','look3',...ui.keys])el(key).disabled=value;
         el('progress').hidden=!value;
         el('stop').hidden=true;
         if(value)el('progress').removeAttribute('value');
     }
-    async function create(copy) {
-        const limit=el('mode').value==='build'?Number(el('count').value):0;
-        const cues=fmt.captions(last.parts,last.frame,limit);
-        if(!cues.length)throw Error('No speech detected in this range.');
-        const font=el('font').value;
-        const base=path.join(folder,copy?'Ava-'+Date.now():'Persian');
-        fs.writeFileSync(base+'.srt',fmt.srt(cues),'utf8');
-        let file=base+'.srt';
-        if(fonts.includes(font)) {
-            file=base+'.xml';
-            fs.writeFileSync(file,fmt.ttml(cues,font),'utf8');
+    async function state(id){
+        const [width,height,duration,frame,previous]=(await host('overlay',id)).replace(/\r/g,'').split('\n');
+        const geo={width:+width,height:+height,duration:+duration,frame:+frame};
+        let parts=[];
+        if(previous){
+            const json=previous+'.json';
+            if(!fs.existsSync(json))throw Error(tr('Restore the Ava MOV.json timing file first.','اول فایل زمان‌بندی MOV.json آوا رو برگردون.'));
+            const saved=JSON.parse(fs.readFileSync(json,'utf8'));
+            if(saved.ava!==120 || !Array.isArray(saved.parts))throw Error(tr('Invalid Ava timing data.','فایل زمان‌بندی آوا معتبر نیست.'));
+            if(Object.keys(geo).some(k=>Math.abs(geo[k]-saved.geo[k])>(k==="duration"?geo.frame*.51:0.00001)))
+                throw Error(tr('Sequence settings or duration changed. Remove the Ava overlay before rebuilding.','ابعاد یا طول سکانس تغییر کرده. اول کلیپ آوا رو بردار و دوباره زیرنویس بساز.'));
+            parts=saved.parts;
         }
-        el('show').hidden=false;
-        status('Creating captions…');
-        try { await host('attach',last.id,file); }
-        catch(e) {
-            if(!font || !/Premiere declined|Caption file imported/.test(e.message))throw e;
-            await host('attach',last.id,base+'.srt');
-            status('Premiere could not use the styled XML. SRT track added. Select the captions and set '+font+' in Properties.');
-            return;
-        }
-        status((copy?'New track added. Hide the previous track.':'Persian caption track added.')+
-            (font?' If Premiere overrides '+font+', select the captions and set it in Properties.':''));
+        return {id,previous,geo,parts};
     }
-    el('apply').onclick=async()=>{
-        if(!last||busy)return;
-        lock(true);
-        try {await create(true);} catch(e){status(e.message,true);} finally {lock(false);}
+    async function render(job) {
+        const {id,previous,geo,parts}=job;
+        const limit=el('mode').value==='build'?Number(el('count').value):0;
+        const cues=fmt.captions(parts,geo.frame,limit);
+        if(!cues.length)throw Error(tr('No speech detected in this range.','توی این بازه گفتاری پیدا نشد.'));
+        const style=ui.values(), canvas=document.createElement('canvas');
+        const parent=path.join(os.homedir(),isWin?'Videos':'Movies','Ava Persian');
+        const dest=path.join(parent,'Premiere '+new Date().toISOString().replace(/[:.]/g,'-'));
+        fs.mkdirSync(dest,{recursive:true});
+        const file=path.join(dest,'AvaOverlay-'+Date.now()+'-'+Math.floor(Math.random()*1e8)+'.mov');
+        fs.writeFileSync(path.join(dest,'Words.json'),JSON.stringify(parts.flatMap(p=>p.words)));
+        fs.writeFileSync(path.join(dest,'Transcript.txt'),fmt.captions(parts,geo.frame,0).map(c=>c.text).join('\n'));
+        fs.writeFileSync(path.join(dest,'Persian.srt'),fmt.srt(cues),'utf8');
+        fs.writeFileSync(file+'.json',JSON.stringify({ava:120,geo,parts,style,limit}));
+        folder=dest;
+        el('show').hidden=false;
+        el('stop').hidden=false;
+        const drawing=tr('Rendering subtitles…','دارم زیرنویس رو می‌سازم…');
+        status(drawing);
+        await movie.write(file,geo,cues,text=>window.AvaLooks.draw(canvas,geo.width,geo.height,text,style),async ratio=>{
+            el('progress').value=ratio*100;
+            await new Promise(resolve=>setTimeout(resolve,1));
+            if(cancel)throw Error('Cancelled.');
+        });
+        if(cancel)throw Error('Cancelled.');
+        el('stop').hidden=true;
+        await host('place',id,previous,file);
+        status(previous?tr('Updated the same subtitle clip.','همون کلیپ زیرنویس به‌روز شد.'):tr('Centered subtitles added.','زیرنویس وسط‌چین اضافه شد.'));
+    }
+    ui.onApply=el('apply').onclick=async()=>{
+        if(busy)return;
+        cancel=false;lock(true);
+        try {
+            const info=parse(await host('info'));
+            const job=await state(info.id);
+            if(!job.previous){
+                status(tr('Style saved for the next transcription.','استایل برای زیرنویس بعدی ذخیره شد.'));
+                return;
+            }
+            await render(job);
+        } catch(e){status(e.message,true);}finally{lock(false);}
+    };
+    el('reuse').onclick=async()=>{
+        if(busy)return;
+        cancel=false;lock(true);
+        try{
+            const info=parse(await host('info'));
+            const job=await state(info.id);
+            if(job.previous)throw Error(tr('Use Style to update the existing Ava clip.','برای تغییر کلیپ فعلی آوا از تب استایل استفاده کن.'));
+            const pick=window.cep.fs.showOpenDialog(false,false,tr('Select Ava Words.json','فایل Words.json آوا رو انتخاب کن'),
+                path.join(os.homedir(),'Videos','Ava Persian'),['json']);
+            if(pick.err||!pick.data||!pick.data[0])return;
+            const words=JSON.parse(fs.readFileSync(pick.data[0],'utf8'));
+            if(!Array.isArray(words)||!words.length||!words.every((w,i)=>w&&typeof w.text==='string'&&
+                Number.isFinite(w.start)&&Number.isFinite(w.end)&&w.start>=0&&w.end>=w.start&&w.end<=job.geo.duration+job.geo.frame&&
+                (!i||w.start>=words[i-1].start)))
+                throw Error(tr('Check the Words.json file and sequence length.','فایل Words.json و طول سکانس رو بررسی کن.'));
+            const confirmed=window.confirm(tr('Remove old native Ava captions first. Add one overlay using these sequence timings?',
+                'اول زیرنویس‌های قدیمی آوا رو بردار. با این زمان‌بندی یه کلیپ زیرنویس بسازم؟'));
+            if(!confirmed)return;
+            job.parts=[{start:0,end:job.geo.duration,words}];
+            await render(job);
+        }catch(e){status(e.message,true);}finally{lock(false);}
     };
     el('go').onclick = async function () {
         if(busy)return;
@@ -188,9 +268,10 @@
         try {
             const info=parse(await host('info'));
             display(info);
-            const {id,app,ranges,raw,frame}=info;
+            const {id,app,ranges,raw}=info;
+            const job=await state(id);
             for (const required of [engine,path.join(root,'engine','fa.tzf'),path.join(root,'engine','vad.onnx')])
-                if(!fs.existsSync(required))throw Error('Missing file: '+required);
+                if(!fs.existsSync(required))throw Error(tr('Missing file: ','فایل پیدا نشد: ')+required);
             const candidates=presets(app);
             temp=fs.mkdtempSync(path.join(os.tmpdir(),'ava-'));
             const wav=path.join(temp,'mix.wav');
@@ -218,14 +299,8 @@
             }
             el('stop').hidden=true;
             if(!parts.length)throw Error('No speech detected in the selected audio.');
-            const parent=path.join(os.homedir(),isWin?'Videos':'Movies','Ava Persian');
-            const nextFolder=path.join(parent,'Premiere '+new Date().toISOString().replace(/[:.]/g,'-'));
-            fs.mkdirSync(nextFolder,{recursive:true});
-            fs.writeFileSync(path.join(nextFolder,'Words.json'),JSON.stringify(parts.flatMap(p=>p.words)));
-            fs.writeFileSync(path.join(nextFolder,'Transcript.txt'),fmt.captions(parts,frame,0).map(c=>c.text).join('\n'));
-            folder=nextFolder;
-            last={id,frame,parts};
-            await create(false);
+            job.parts=fmt.merge(job.parts,ranges,parts);
+            await render(job);
         } catch(e){status(e.message,true);}
         finally {
             task=null;
@@ -239,14 +314,14 @@
         }
     };
 
-    el('stop').onclick = () => { if(task) { cancel = true; task.kill(); } };
+    el('stop').onclick = () => { cancel=true; if(task)task.kill(); };
     el('show').onclick = () => {
         const opener = isWin ? path.join(process.env.SystemRoot || 'C:\\Windows','explorer.exe') : '/usr/bin/open';
-        cp.spawn(opener,[folder]).once('error',e => status('Could not open the folder. ' + e.message + '\nPath: ' + opener,true));
+        cp.spawn(opener,[folder]).once('error',e => status(tr('Could not open the folder. ','پوشه باز نشد. ') + e.message + '\nPath: ' + opener,true));
     };
     el('browse').onclick = () => {
         if (window.cep && window.cep.fs && window.cep.fs.showOpenDialog) {
-            const picked = window.cep.fs.showOpenDialog(false,false,'Choose Waveform Audio preset','',['epr']);
+            const picked = window.cep.fs.showOpenDialog(false,false,tr('Choose Waveform Audio preset','انتخاب تنظیمات صدای WAV'),'',['epr']);
             if (!picked.err && picked.data && picked.data[0]) {
                 localStorage.setItem('avaWav',picked.data[0]);
                 showPreset();
