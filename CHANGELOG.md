@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.4.1
+
+- New headphone mascot for Ava, with a looping GitHub icon, updated screenshots and refreshed English and Persian walkthroughs.
+
 ## v1.4.0
 
 - Responsive bilingual panel, new Ava logo and animated help on hover, focus or click.

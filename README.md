@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.gif" width="88" alt="Ava animated logo"></p>
+<p align="center"><img src="docs/logo.gif" width="132" alt="Ava animated logo"></p>
 
 <h1 align="center">Ava Persian · آوا</h1>
 <p align="center">Offline Persian subtitles for Adobe Premiere Pro on Windows</p>

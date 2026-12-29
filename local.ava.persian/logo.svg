@@ -1,10 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="Ava">
 <defs>
-<linearGradient id="a" x1="0" x2="1" y1=".8" y2=".1"><stop stop-color="#5331dd"/><stop offset=".58" stop-color="#8052fa"/><stop offset="1" stop-color="#ca75ff"/></linearGradient>
-<linearGradient id="b" x1=".2" y1="0" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c5eaff"/></linearGradient>
+ <radialGradient id="sun" cx=".28" cy="0" r="1.08">
+  <stop stop-color="#ffda75"/><stop offset=".44" stop-color="#ff882b"/><stop offset=".79" stop-color="#ff492b"/><stop offset="1" stop-color="#ee1648"/>
+ </radialGradient>
+ <linearGradient id="rim" x2=".28" y2="1">
+  <stop stop-color="#fffae0"/><stop offset=".26" stop-color="#ffb562"/><stop offset=".8" stop-color="#e31a29"/><stop offset="1" stop-color="#ff8775"/>
+ </linearGradient>
+ <linearGradient id="band" x2="0" y2="1">
+  <stop stop-color="#806876"/><stop offset=".08" stop-color="#362e3c"/><stop offset=".22" stop-color="#151220"/><stop offset=".67" stop-color="#524556"/><stop offset="1" stop-color="#160e1a"/>
+ </linearGradient>
+ <linearGradient id="chrome" x2=".13" y2="1">
+  <stop stop-color="#784955"/><stop offset=".18" stop-color="#fff5d8"/><stop offset=".32" stop-color="#fee2cd"/><stop offset=".58" stop-color="#92899f"/><stop offset=".79" stop-color="#594866"/><stop offset="1" stop-color="#ffc190"/>
+ </linearGradient>
+ <radialGradient id="pad" cx=".35" cy=".2" r=".84">
+  <stop stop-color="#695f72"/><stop offset=".28" stop-color="#383341"/><stop offset=".8" stop-color="#140f20"/><stop offset="1" stop-color="#3c182d"/>
+ </radialGradient>
+ <radialGradient id="pearl" cx=".43" cy=".28" r=".73">
+  <stop stop-color="white"/><stop offset=".49" stop-color="#fffbee"/><stop offset=".76" stop-color="#ffdfc5"/><stop offset=".93" stop-color="#fa9a7e"/><stop offset="1" stop-color="#ffb984"/>
+ </radialGradient>
+ <radialGradient id="pink"><stop stop-color="#ff5944" stop-opacity=".85"/><stop offset="1" stop-color="#ff7a56" stop-opacity="0"/></radialGradient>
+ <filter id="soft" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>
+ <path id="case" d="M128 2C70 2 43 2 22 23S2 74 2 128s-1 84 20 105 48 21 106 21 85 0 106-21 20-51 20-105 1-84-20-105S186 2 128 2Z"/>
+ <path id="bubble" d="M128 60C76 60 43 90 43 133c0 29 14 49 40 62 3 2 2 10-4 23-3 7 0 10 8 8 15-3 30-10 42-19 52 0 84-30 84-74 0-43-33-73-85-73Z"/>
+ <g id="ear" transform="rotate(-9 42 150)">
+  <rect x="17" y="118" width="38" height="65" rx="18" fill="url(#chrome)"/>
+  <rect x="25" y="106" width="34" height="88" rx="17" fill="url(#pad)" stroke="#241428" stroke-width="1.5"/>
+  <path d="M29 163v-38q0-15 14-16" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>
+  <rect x="42" y="134" width="6" height="30" rx="3" fill="#060613"/>
+  <rect class="light" x="43" y="135" width="4" height="28" rx="2" fill="#ff8645"/>
+ </g>
 </defs>
-<rect x="3" y="3" width="122" height="122" rx="36" fill="url(#a)"/>
-<path d="M25 86 48 36Q52 27 57 36L78 82" fill="none" stroke="url(#b)" stroke-width="14" stroke-linecap="round"/>
-<path d="M68 61 81 90Q84 98 88 90L105 50" fill="none" stroke="#7cf9cf" stroke-width="14" stroke-linecap="round"/>
-<circle cx="49" cy="82" r="8" fill="#ffce71"/>
+<use href="#case" fill="url(#sun)" stroke="url(#rim)" stroke-width="3"/>
+<g id="head">
+ <path d="M34 140C29 1 227 1 222 140" fill="none" stroke="#321828" stroke-width="20"/>
+ <path d="M34 136C29-3 227-3 222 136" fill="none" stroke="url(#band)" stroke-width="15"/>
+ <path d="M33 87C60 1 189 0 222 87" fill="none" stroke="#ffe0bd" stroke-opacity=".5" stroke-width="2"/>
+ <use href="#bubble" transform="translate(0 11)" fill="#8a071f" filter="url(#soft)" opacity=".74"/>
+ <use href="#bubble" fill="url(#pearl)"/>
+ <path d="M61 94Q84 61 128 61Q167 61 191 89Q166 65 126 65Q88 65 61 94" fill="white"/>
+ <ellipse cx="83" cy="159" rx="20" ry="13" fill="url(#pink)"/>
+ <ellipse cx="173" cy="159" rx="20" ry="13" fill="url(#pink)"/>
+ <g id="eyes" fill="#1c1221">
+  <ellipse cx="95" cy="131" rx="13" ry="21"/><ellipse cx="161" cy="131" rx="13" ry="21"/>
+  <g fill="#fff" opacity=".92"><circle cx="92" cy="121" r="4"/><circle cx="158" cy="121" r="4"/></g>
+ </g>
+ <path d="M115 153Q128 172 141 153" fill="none" stroke="#211121" stroke-linecap="round" stroke-width="8"/>
+ <use href="#ear"/><use href="#ear" transform="translate(256 0) scale(-1 1)"/>
+</g>
 </svg>

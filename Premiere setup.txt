@@ -1,4 +1,4 @@
-Ava Persian 1.4.0 for Windows x64
+Ava Persian 1.4.1 for Windows x64
 
 Close Premiere. Copy the complete local.ava.persian folder into
 C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\
@@ -18,7 +18,7 @@ Choose one output at the top of the panel. Ava remembers your choice.
 
 Use Use saved timings with the sequence’s Words.json to skip recognition. When switching to SRT, Ava asks before disabling its visible overlay. Hide any previous native caption track before creating another output. Premiere controls native tracks and Ava cannot remove them automatically.
 
-Open Premiere > Window > Extensions > Ava Persian. Check for 1.4.0.
+Open Premiere > Window > Extensions > Ava Persian. Check for 1.4.1.
 Select clips or mark In and Out, check the displayed range, then click Transcribe. Selected time ranges override marks. Without either, Ava uses the full sequence. Leave the timeline unchanged until the captions appear.
 If asked for a preset, select Waveform Audio 48kHz 16-bit.epr in Premiere's MediaIO\systempresets\3F3F3F3F_57415645 folder.
 
