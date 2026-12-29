@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.6.0
+
+Check for updates in the panel. Review release notes and install verified packages with a backup.
+
+
 ## v1.5.0
 
 - Simplified the Premiere panel with compact controls, clearer action hierarchy and offline Hugeicons. Persian interface labels use Vazirmatn independently of the caption font.

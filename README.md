@@ -153,3 +153,9 @@ Copy-Item target\release\recognize.exe ..\..\engine\recognize.exe
 For MSVC, use [build.ps1](local.ava.persian/Source/build.ps1) with Visual Studio C++ Build Tools. The [manifest](local.ava.persian/CSXS/manifest.xml) carries the panel version.
 
 Released under [GPL-3.0-or-later](LICENSE). See [credits and model provenance](local.ava.persian/NOTICE.txt) and [TinyASR’s additional permission](local.ava.persian/Source/tinyasr/LICENSE-EXCEPTION.md).
+
+## Updates
+
+In v1.6.0 and later, click **Check for updates** below the panel controls. Only a manual check contacts GitHub. Review the release notes, finish active jobs, then click **Install** and restart Premiere. Use a writable per-user Adobe CEP extensions folder with the original folder name. The previous installation remains in a backup folder beside extensions.
+
+Release maintainers should publish a stable vX.Y.Z tag with a matching manifest and a ZIP named Ava-Persian-Windows-X.Y.Z.zip containing the complete local.ava.persian folder. GitHub must report the asset SHA-256 digest.

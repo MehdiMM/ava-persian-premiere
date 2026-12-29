@@ -140,3 +140,10 @@ output{text-align:end;color:var(--accent)}
  #portraitFrame,#portrait{max-height:190px}
  #vertical{padding:9px}
 }
+
+#updates {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:#c6c8d1;padding:8px 0;border-top:1px solid #444;margin-top:6px}
+#updates details {padding:0;font-size:12px}
+#updates summary {cursor:pointer}
+#updates button {font-size:12px;width:auto;min-height:28px;padding:4px 8px}
+#updates button[hidden] {display:none}
+#updates output {width:100%;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto}

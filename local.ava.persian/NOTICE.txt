@@ -1,4 +1,4 @@
-Ava Persian 1.5.0 · Windows x64
+Ava Persian 1.6.0 · Windows x64
 This software is licensed under the GNU General Public License, version 3 or later, without warranty. See Source/tinyasr/LICENSE. The additional permission from TinyASR is in Source/tinyasr/LICENSE-EXCEPTION.md.
 
 TinyASR by dkaraush and contributors
