@@ -8,12 +8,9 @@
 
 Ava uses [Telegram’s TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) to transcribe Persian speech from your active sequence. The release includes the model and Windows engine. No account, API key or internet connection is required for transcription.
 
-<p align="center">
-<img src="docs/ready.png" width="48%" align="top" alt="Ava ready to transcribe the active sequence">
-<img src="docs/captions.png" width="48%" align="top" alt="Example right-to-left Persian transcript with copy and file controls">
-</p>
+![Select a video clip in Premiere, click Transcribe in Ava and review the Persian caption track](docs/walkthrough.gif)
 
-*Panel screenshots rendered outside Premiere with a sample transcript.*
+*Illustrated walkthrough with one clip. Ava transcribes the full active sequence, including all audible tracks.*
 
 ## From timeline to subtitles
 
@@ -29,6 +26,18 @@ Each run creates a dated folder under `%USERPROFILE%\Videos\Ava Persian`.
 | Persian.srt | Timed subtitles. Keep this file with your project. |
 | Transcript.txt | Plain Persian text |
 | Words.json | Recognized words and timestamps in seconds |
+
+<details>
+<summary>Panel screenshots</summary>
+
+<p align="center">
+<img src="docs/ready.png" width="48%" align="top" alt="Ava ready to transcribe the active sequence">
+<img src="docs/captions.png" width="48%" align="top" alt="Example right-to-left Persian transcript with copy and file controls">
+</p>
+
+*Panel screenshots rendered outside Premiere with a sample transcript.*
+
+</details>
 
 ## Compatibility
 
