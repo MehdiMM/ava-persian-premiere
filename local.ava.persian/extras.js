@@ -145,11 +145,11 @@
         const c=el('wave'),g=c.getContext('2d');
         const W=c.width,H=c.height;g.clearRect(0,0,W,H);
         const total=info.duration || Math.max(...info.ranges.map(r=>r[1]));
-        g.fillStyle='#303444';g.fillRect(0,16,W,34);
+        g.fillStyle='#44474b';g.fillRect(0,16,W,34);
         for(const [a,b] of info.ranges){
             const x=Math.round(a/total*W),right=Math.round(b/total*W);
             const grad=g.createLinearGradient(x,0,right,0);
-            grad.addColorStop(0,'#936df6');grad.addColorStop(1,'#72e9d8');
+            grad.addColorStop(0,'#508aff');grad.addColorStop(1,'#56dacf');
             g.fillStyle=grad;g.fillRect(x,16,Math.max(3,right-x),34);
             g.fillRect(x,5,4,56);g.fillRect(right-4,5,4,56);
         }

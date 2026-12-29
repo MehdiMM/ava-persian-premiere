@@ -1,4 +1,4 @@
-Ava Persian 1.4.2 · Windows x64
+Ava Persian 1.5.0 · Windows x64
 This software is licensed under the GNU General Public License, version 3 or later, without warranty. See Source/tinyasr/LICENSE. The additional permission from TinyASR is in Source/tinyasr/LICENSE-EXCEPTION.md.
 
 TinyASR by dkaraush and contributors
@@ -25,3 +25,5 @@ Noto Sans Arabic, Vazirmatn, Lalezar and Jomhuria are included for offline overl
 Each family has its own copyright and OFL.txt in fonts/<family>/.
 Source: https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl
 Variable font files use shorter filenames. No fonts are installed system-wide.
+
+Interface icons from @hugeicons/core-free-icons 4.5.2 (MIT). See Hugeicons-License.md.
