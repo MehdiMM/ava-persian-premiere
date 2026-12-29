@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.0
+
+- Responsive bilingual panel, new Ava logo and animated help on hover, focus or click.
+- Bring your own fonts from local files or installed font names.
+- Portrait-only layout options for Reels and Shorts. Preview guides can be hidden without changing the export.
+- Refreshed GitHub walkthrough and screenshots. Both native SRT and styled overlays remain available.
+
 ## v1.3.0
 
 - Choose editable SRT captions or a styled overlay for transcription and saved timing imports.

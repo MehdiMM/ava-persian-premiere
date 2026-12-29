@@ -15,6 +15,7 @@
         "SRT saved. Import Persian.srt manually.":"فایل ذخیره شد. Persian.srt رو خودت توی پریمیر وارد کن.",
         "Disable the Ava overlay before adding captions.":"قبل از ساخت زیرنویس، کلیپ ویدیویی آوا رو غیرفعال کن.",
         "Relink the existing Ava MOV first.":"اول فایل ویدیوی قبلی آوا رو دوباره به پریمیر وصل کن.",
+        "Caption too long for portrait layout. Use shorter groups.":"متن برای این کادر طولانیه. گروه‌های کوتاه‌تر انتخاب کن.",
         "Open a sequence in Premiere first.":"اول یه سکانس توی پریمیر باز کن.",
         "The sequence changed. Use the saved SRT to add captions manually.":"سکانس عوض شده. دوباره امتحان کن.",
         "Multiple Ava overlays. Keep only one.":"چند تا کلیپ آوا پیدا شد. فقط یکی رو نگه دار.",
@@ -130,14 +131,16 @@
     let busy=false, polling=false, shown;
     const ui=window.AvaUI, tr=ui.tr;
     function parse(reply) {
-        const [id,app,raw]=reply.replace(/\r/g,'').split('\n');
+        const [id,app,raw,geometry="0,0,0"]=reply.replace(/\r/g,'').split('\n');
         const [mode,frame,spans]=raw.split('|');
         const ranges=spans.split(';').map(s=>s.split(',').map(Number));
         if(!Number(frame) || !ranges.every(([a,b])=>a>=0 && b>a)) throw Error('Check timeline marks.');
-        return {id,app,raw,mode,frame:Number(frame),ranges};
+        return {id,app,raw,mode,frame:Number(frame),ranges,geometry,duration:Number(geometry.split(",")[2])};
     }
     function display(info) {
         shown=info;
+        if(ui.dimensions)ui.dimensions(...info.geometry.split(',').map(Number));
+        if(ui.wave)ui.wave(info);
         el('scope').textContent='✓ '+({selection:tr('Selection','انتخاب'),marks:tr('In / Out','ورود و خروج'),full:tr('Full sequence','کل سکانس')})[info.mode];
         el('times').textContent=info.ranges.map(pair=>pair.map(fmt.stamp).join(' → ')).join('\n');
     }
@@ -146,7 +149,7 @@
         polling=true;
         try {
             const info=parse(await host('info'));
-            if(!busy && (!shown||shown.raw!==info.raw||shown.id!==info.id)){
+            if(!busy && (!shown||shown.geometry!==info.geometry||shown.raw!==info.raw||shown.id!==info.id)){
                 const switched=!shown || shown.id!==info.id;
                 display(info);
                 if(switched && !ui.isSrt()){
@@ -168,7 +171,7 @@
                 }
             }
         } catch(e) {
-            if(!busy){shown=null;el('scope').textContent='—';el('times').textContent=translate(e.message);}
+            if(!busy){if(ui.dimensions)ui.dimensions(0,0);if(ui.wave)ui.wave({duration:1,ranges:[]});shown=null;el('scope').textContent='—';el('times').textContent=translate(e.message);}
         } finally {polling=false;}
     }
     ui.onLanguage=()=>{showPreset();if(shown)display(shown);else poll();if(!busy)status('');};
@@ -178,7 +181,7 @@
     const movie=node(path.join(root,'movie.js'));
     function lock(value) {
         busy=value;
-        for(const key of ['srt','styled','go','browse','mode','count','reuse','apply','look0','look1','look2','look3',...ui.keys])el(key).disabled=value;
+        for(const key of ['srt','styled','go','browse','mode','count','reuse','apply','look0','look1','look2','look3','addFont','fontFile','placement','reference','useLocal','localName',...ui.keys])el(key).disabled=value;
         el('progress').hidden=!value;
         el('stop').hidden=true;
         if(value)el('progress').removeAttribute('value');
@@ -235,7 +238,7 @@
             return;
         }
         const style=ui.values(), canvas=document.createElement('canvas');
-        try {await ui.ready(style);}catch(_){throw Error(tr('Restore the fonts folder for ','پوشه‌ی فونت‌ها رو دوباره کپی کن: ')+style.font);}
+        try {await ui.ready(style);}catch(_){throw Error(tr('Choose this font again or restore its file: ','فایل این فونت رو دوباره انتخاب کن: ')+(style.fontName||style.font));}
         fs.writeFileSync(file+'.json',JSON.stringify({ava:120,geo,parts,style,limit}));
         el('stop').hidden=false;
         const drawing=tr('Rendering subtitles…','دارم زیرنویس رو می‌سازم…');

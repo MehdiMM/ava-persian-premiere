@@ -1,9 +1,15 @@
-Ava Persian 1.3.0 for Windows x64
+Ava Persian 1.4.0 for Windows x64
 
 Close Premiere. Copy the complete local.ava.persian folder into
 C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\
 Keep engine\recognize.exe, engine\fa.tzf and engine\vad.onnx together.
 This unsigned development panel requires CEP development mode.
+
+Hover over ? beside Ava to play the help GIF. Click to keep it open and press Esc to dismiss. EN / FA switches the instructions and the animation.
+
+In Styled overlay → Style → + Font, choose a TTF, OTF, WOFF or WOFF2 file, or type the exact name of an installed font. Ava stores imported fonts locally in the panel profile. Reimport the font if you move a project to another machine. Choose a font with Persian characters.
+
+Portrait sequences show Text placement. Choose Instagram Reels or YouTube Shorts before transcribing. To reposition an existing overlay, click Apply to all captions in Style. Show guides toggles the suggested safe area in Ava’s sample preview only. It never draws guides into exported media. In SRT mode, use the guide as a reference and set the position in Premiere.
 
 Choose one output at the top of the panel. Ava remembers your choice.
 
@@ -12,13 +18,13 @@ Choose one output at the top of the panel. Ava remembers your choice.
 
 Use Use saved timings with the sequence’s Words.json to skip recognition. When switching to SRT, Ava asks before disabling its visible overlay. Hide any previous native caption track before creating another output. Premiere controls native tracks and Ava cannot remove them automatically.
 
-Open Premiere > Window > Extensions > Ava Persian. Check for 1.3.0.
+Open Premiere > Window > Extensions > Ava Persian. Check for 1.4.0.
 Select clips or mark In and Out, check the displayed range, then click Transcribe. Selected time ranges override marks. Without either, Ava uses the full sequence. Leave the timeline unchanged until the captions appear.
 If asked for a preset, select Waveform Audio 48kHz 16-bit.epr in Premiere's MediaIO\systempresets\3F3F3F3F_57415645 folder.
 
 Styled overlays include Noto Sans Arabic, Vazirmatn, Lalezar and Jomhuria offline. Each font folder contains its own SIL Open Font License. These files are loaded inside Ava. If you also want the fonts in Premiere’s native SRT controls, install the TTF files in Windows and restart Premiere.
 
-In Styled overlay mode, Ava renders one transparent QuickTime clip aligned to the sequence. Style updates that clip in place, keeping the text horizontally centered at 78% of frame height. Click Classic, Pop, Mint or Neon to restyle all captions. Customize font, size, text and outline colors, stroke width, box color and opacity, bold and shadow, then click Apply to all captions. A preset chosen before transcription becomes the starting style.
+In Styled overlay mode, Ava renders one transparent QuickTime clip aligned to the sequence. Style updates that clip in place, keeping text horizontally centered. Standard placement uses 78% of frame height. Click Classic, Pop, Mint or Neon to restyle all captions. Customize font, size, text and outline colors, stroke width, box color and opacity, bold and shadow, then click Apply to all captions. A preset chosen before transcription becomes the starting style.
 
 Keep the MOV and its matching MOV.json together. Each update writes a new media file and relinks the same timeline clip. Do not delete media referenced by saved projects.
 
@@ -33,6 +39,12 @@ For licenses and rebuild instructions see local.ava.persian\NOTICE.txt.
 
 C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 
+
+برای دیدن راهنمای متحرک، موس رو روی ؟ کنار اسم آوا نگه دار. اگه روش کلیک کنی، راهنما باز می‌مونه. با Esc می‌تونی ببندیش.
+
+توی تب استایل، «افزودن +» رو بزن و فایل فونتت رو انتخاب کن یا اسم فونتی رو که روی ویندوز نصب کردی بنویس. فایل فونت روی کامپیوتر خودت می‌مونه.
+
+اگه سکانست عمودیه، برای ریلز یا شورتس جای متن رو انتخاب کن. «نمایش راهنما» محدوده‌ی پیشنهادی رو توی پیش‌نمایش پنل نشون می‌ده. خط‌ها توی خروجی نمیان. اگه قبلاً زیرنویس استایل‌دار ساختی، توی تب استایل «اعمال روی همه‌ی زیرنویس‌ها» رو بزن. برای SRT، جای متن رو توی خود پریمیر تنظیم کن.
 
 بالای پنل انتخاب کن چه خروجی‌ای می‌خوای.
 

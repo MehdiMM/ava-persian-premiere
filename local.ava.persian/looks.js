@@ -7,10 +7,19 @@
         {name:'Mint',fa:'نعنایی',font:'IRANSans',color:'#102320',edge:'#102320',stroke:0,box:'#76edcf',opacity:98,size:5,bold:true,shadow:false},
         {name:'Neon',fa:'نئون',font:'B Yekan',color:'#ffffff',edge:'#ca267d',stroke:6,box:'#261534',opacity:88,size:6,bold:true,shadow:true}
     ];
+    // Conservative portrait layout estimates. The guide and render share the same bounds.
+    function zone(w,h,mode) {
+        if(!(h>w && w>0))return null;
+        if(mode==='reels')return {left:.18,right:.82,top:.14,bottom:.65,anchor:.56};
+        if(mode==='shorts')return {left:.20,right:.80,top:.15,bottom:.70,anchor:.61};
+        return null;
+    }
     // The ink bounds, including Persian ascenders and descenders, share one
     // horizontal and vertical centre for every typeface and every preset.
     function draw(canvas,w,h,text,s) {
         const c=canvas.getContext('2d',{willReadFrequently:true});
+        const bounds=zone(w,h,s.placement);
+        const widthLimit=bounds ? (bounds.right-bounds.left)*w : w;
         // Match the visible letter height of the smaller display faces.
         const optical=s.font==='Jomhuria'?1.65:s.font==='Lalezar'?1.17:1;
         let px=Math.max(8,Math.round(Math.min(w,h)*s.size/100*optical)),lines,step;
@@ -24,13 +33,19 @@
             configure();lines=[];let line='';
             for(const word of text.split(/\s+/)){
                 const next=line?line+' '+word:word;
-                if(line && c.measureText(next).width>w*.84){lines.push(line);line=word;}
+                if(line && c.measureText(next).width>(bounds?widthLimit-px*1.35:w*.84)){lines.push(line);line=word;}
                 else line=next;
             }
             lines.push(line);
             step=px*1.52/optical;
-            if(px<=8 || (lines.length*step<=h*.34 && lines.every(t=>c.measureText(t).width<=w*.85)))break;
-            px=Math.max(8,Math.floor(px*.9));
+            const fits=lines.length*step<=h*.34 && lines.every(t=>{
+                const m=c.measureText(t);
+                return bounds ? Math.max(m.width,m.actualBoundingBoxLeft+m.actualBoundingBoxRight)+px*1.35<=widthLimit :
+                    m.width<=w*.85;
+            });
+            if(fits || (!bounds && px<=8))break;
+            if(px<=2)throw Error('Caption too long for portrait layout. Use shorter groups.');
+            px=Math.max(2,Math.floor(px*.9));
         }
         canvas.width=w;canvas.height=Math.min(h,Math.ceil(step*lines.length+px*1.4));
         configure();
@@ -55,7 +70,15 @@
             if(s.stroke){c.strokeText(t,x,base);c.shadowColor='transparent';}
             c.fillText(t,x,base);c.shadowColor='transparent';
         });
-        return {top:Math.max(0,Math.min(h-canvas.height,Math.round(h*.78-mid))),data:c.getImageData(0,0,w,canvas.height).data};
+        let top=Math.max(0,Math.min(h-canvas.height,Math.round(h*.78-mid)));
+        if(bounds){
+            const minY=Math.ceil(h*bounds.top),maxY=Math.floor(h*bounds.bottom);
+            top=Math.max(minY,Math.min(maxY-canvas.height,Math.round(h*bounds.anchor-mid)));
+            const gutter=Math.ceil(bounds.left*w);
+            c.clearRect(0,0,gutter,canvas.height);
+            c.clearRect(w-gutter,0,gutter,canvas.height);
+        }
+        return {top,data:c.getImageData(0,0,w,canvas.height).data};
     }
-    root.AvaLooks={presets,draw};
+    root.AvaLooks={presets,draw,zone};
 })(window);

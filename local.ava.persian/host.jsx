@@ -124,7 +124,9 @@ var AvaPersianHost = (function () {
     return {
         info: function () {
             var seq = current();
-            return key(seq) + "\n" + String(app.path) + "\n" + scope(seq);
+            var settings=seq.getSettings();
+            return key(seq) + "\n" + String(app.path) + "\n" + scope(seq) + "\n" +
+                settings.videoFrameWidth + "," + settings.videoFrameHeight + "," + (Number(seq.end)/254016000000);
         },
         mix: function (id, presets, wav, expected) {
             var seq = check(id), i, ext, epr, ok;

@@ -5,18 +5,40 @@
 <link rel="stylesheet" href="style.css">
 <title>Ava Persian</title></head>
 <body>
-<header><svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path d="M3 13v6M10 7v18M17 3v26M24 9v14M31 13v6" stroke="currentColor" fill="none" stroke-width="3.6" stroke-linecap="round"/></svg><h1>Ava</h1><div id="languages" dir="ltr"><button id="en">EN</button><button id="fa">FA</button></div></header>
-<div class="row"><span>TinyASR</span><span data-fa="روی دستگاه · ۱.۳.۰">On device · 1.3.0</span></div>
+<header>
+<img src="logo.svg" width="38" height="38" alt="">
+<div class="brand"><div class="title"><h1>Ava</h1><button id="help" aria-expanded="false" aria-controls="helpPanel">?</button></div>
+<small data-fa="زیرنویس فارسی">Persian captions</small></div>
+<div id="languages" dir="ltr"><button id="en">EN</button><button id="fa">FA</button></div>
+</header>
+<aside id="helpPanel" hidden>
+<div class="row"><strong data-fa="راهنمای آوا">How to use Ava</strong><button id="closeHelp" data-fa="بستن">Close</button></div>
+<img id="tutorial" alt="">
+<ol>
+<li data-fa="کلیپ رو انتخاب کن یا نقطه‌های ورود و خروج رو مشخص کن. انتخاب کلیپ اولویت داره.">Select clips or set In and Out. Selected clips take priority.</li>
+<li data-fa="برای ویرایش متن، SRT رو بزن. برای فونت و رنگ دلخواه، ویدیوی استایل‌دار رو انتخاب کن.">Choose SRT to edit text in Premiere, or Styled for fonts and colors.</li>
+<li data-fa="ساخت زیرنویس رو بزن. توی ویدیوی عمودی، جای متن رو با راهنمای ریلز و شورتس چک کن.">Click Transcribe. For portrait videos, check the Reels or Shorts guides.</li>
+</ol>
+</aside>
 <div class="output" role="group" aria-label="Output">
-<button id="srt" data-fa="زیرنویس SRT">SRT captions</button>
-<button id="styled" data-fa="ویدیوی استایل‌دار">Styled overlay</button>
+<button id="srt"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M6 12h4m4 0h4M6 16h12"/></svg><span data-fa="زیرنویس SRT">SRT captions</span></button>
+<button id="styled"><svg viewBox="0 0 24 24"><path d="M2 14q8 0 8-10 0 10 8 10-8 0-8 8 0-8-8-8ZM16 5h6M19 2v6"/></svg><span data-fa="استایل‌دار">Styled overlay</span></button>
 </div>
 <small id="srtNote" data-fa="متن و زمان‌بندی رو توی ترک زیرنویس پریمیر ویرایش کن.">Edit text and timing in Premiere’s caption track.</small>
 <nav id="tabs"><button id="speechTab" aria-pressed="true" data-fa="زیرنویس">Transcribe</button><button id="styleTab" aria-pressed="false" data-fa="استایل">Style</button></nav>
 <main>
+<div id="vertical" hidden>
+<div id="portraitFrame"><canvas width="360" height="640" id="portrait"></canvas></div>
+<div class="verticalTools">
+<strong id="portraitTitle" data-fa="جای زیرنویس">Text placement</strong>
+<select id="placement" aria-labelledby="portraitTitle"><option value="standard" data-fa="حالت عادی">Standard</option><option value="reels">Instagram Reels</option><option value="shorts">YouTube Shorts</option></select>
+<select id="reference" aria-labelledby="portraitTitle"><option value="reels">Instagram Reels</option><option value="shorts">YouTube Shorts</option></select>
+<label class="switch"><input type="checkbox" id="guides"><span data-fa="نمایش راهنما">Show guides</span></label>
+<small id="guideNote"></small>
+</div></div>
 <section id="speech">
-<div class="row"><strong data-fa="بازه‌ی تایم‌لاین">Timeline range</strong><span id="scope">…</span></div>
-<div id="times" dir="ltr"></div>
+<div class="range"><div class="row"><strong data-fa="بازه‌ی تایم‌لاین">Timeline range</strong><span id="scope">…</span></div>
+<div id="times" dir="ltr"></div><canvas id="wave" height="66" width="820"></canvas></div>
 <label class="row" for="mode"><span data-fa="نمایش زیرنویس">Caption display</span>
 <select id="mode"><option value="sentence" data-fa="جمله‌ی کامل">Full sentence</option><option value="build" data-fa="کلمه‌به‌کلمه">Build word by word</option></select></label>
 <div id="slider" hidden>
@@ -24,16 +46,19 @@
 <input id="count" type="range" min="3" max="10" value="5">
 <small data-fa="هر کلمه تا پایان گروه روی تصویر می‌مونه.">Each word stays visible until the group ends.</small>
 </div>
-<button id="go" data-fa="ساخت زیرنویس">Transcribe</button>
-<small id="overlayNote" class="note" data-fa="برای اولین بار، بالای ویدیو یه ترک ویدیویی خالی بذار. زیرنویس‌های قدیمی آوا رو از تایم‌لاین بردار.">Leave an empty video track above your footage for the first run. Remove old Ava caption tracks before upgrading.</small>
+<button id="go"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg><span data-fa="ساخت زیرنویس">Transcribe</span></button>
+<small id="overlayNote" class="note" data-fa="بالای ویدیو یه ترک ویدیویی خالی بذار.">Start with an empty video track above your footage.</small>
 <button id="reuse" data-fa="استفاده از زمان‌بندی قبلی (Words.json)">Use saved timings (Words.json)</button>
 </section>
 <section id="style" hidden>
-<canvas id="sample" width="640" height="135"></canvas>
+<div class="controls"><canvas id="sample" width="640" height="135"></canvas>
 <div class="row"><strong data-fa="استایل‌های ریلز">Reel presets</strong><small data-fa="با یک کلیک اعمال کن">Click to apply</small></div>
 <div id="looks"><button id="look0"></button><button id="look1"></button><button id="look2"></button><button id="look3"></button></div>
-<label class="row"><span data-fa="فونت">Font</span>
-<select id="font"><option>Noto Sans Arabic</option><option>Vazirmatn</option><option>Lalezar</option><option>Jomhuria</option><option>IRANSans</option><option>IRANYekan</option><option>B Yekan</option><option>Tahoma</option></select></label>
+<div class="fontRow"><label for="font" data-fa="فونت">Font</label>
+<select id="font"><option>Noto Sans Arabic</option><option>Vazirmatn</option><option>Lalezar</option><option>Jomhuria</option><option>IRANSans</option><option>IRANYekan</option><option>B Yekan</option><option>Tahoma</option></select><button id="addFont" data-fa="افزودن +" dir="auto">+ Font</button></div>
+<div id="fontOptions" hidden><label class="fileButton" for="fontFile" data-fa="انتخاب فایل فونت">Choose a font file</label><input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden>
+<small dir="ltr">TTF · OTF · WOFF · WOFF2</small>
+<div class="row"><input id="localName" placeholder="Installed font name" dir="auto"><button id="useLocal" data-fa="انتخاب">Use</button></div></div>
 <div class="colors">
 <label><input id="color" type="color"><span data-fa="متن">Text</span></label>
 <label><input id="edge" type="color"><span data-fa="دورخط">Outline</span></label>
@@ -43,13 +68,13 @@
 <label class="adjust"><span data-fa="ضخامت دورخط">Outline</span><input id="stroke" type="range" min="0" max="14"><output id="strokeOut"></output></label>
 <label class="adjust"><span data-fa="تیرگی زمینه">Box opacity</span><input id="opacity" type="range" min="0" max="100"><output id="opacityOut"></output></label>
 <div class="row"><label><input id="bold" type="checkbox"><span data-fa="ضخیم">Bold</span></label><label><input id="shadow" type="checkbox"><span data-fa="سایه">Shadow</span></label></div>
-<button id="apply" data-fa="اعمال روی همه‌ی زیرنویس‌ها">Apply to all captions</button>
+</div><button id="apply" data-fa="اعمال روی همه‌ی زیرنویس‌ها">Apply to all captions</button>
 </section>
 <progress id="progress" max="100" hidden></progress>
 <p id="status" role="status"></p>
 <button id="stop" class="secondary" hidden data-fa="لغو">Cancel</button>
 <button id="show" class="secondary" hidden data-fa="نمایش فایل‌ها">Show files</button>
 </main>
-<footer><span id="preset"></span><button id="browse" data-fa="انتخاب…">Choose…</button><input id="pick" type="file" accept=".epr" hidden></footer>
-<script src="looks.js"></script><script src="ui.js"></script><script src="panel.js"></script>
+<footer><span id="preset"></span><button id="browse" data-fa="انتخاب…">Choose…</button><input id="pick" type="file" accept=".epr" hidden></footer><div class="meta"><span data-fa="پردازش آفلاین">On device</span><span dir="ltr">TinyASR · 1.4.0</span></div>
+<script src="looks.js"></script><script src="extras.js"></script><script src="ui.js"></script><script src="panel.js"></script>
 </body></html>

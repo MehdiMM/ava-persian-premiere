@@ -1,5 +1,11 @@
 # Install Ava Persian on Windows x64
 
+Hover over **?** beside Ava to play the help GIF. Click to keep it open and press Esc to dismiss. **EN / FA** switches the instructions and the animation.
+
+In **Styled overlay → Style → + Font**, choose a TTF, OTF, WOFF or WOFF2 file, or type the exact name of an installed font. Ava stores imported fonts locally in the panel profile. Reimport the font if you move a project to another machine. Choose a font with Persian characters.
+
+Portrait sequences show **Text placement**. Choose **Instagram Reels** or **YouTube Shorts** before transcribing. To reposition an existing overlay, click **Apply to all captions** in Style. **Show guides** toggles the suggested safe area in Ava’s sample preview only. It never draws guides into exported media. In SRT mode, use the guide as a reference and set the position in Premiere.
+
 Choose one output at the top of the panel. Ava remembers your choice.
 
 - **SRT captions** adds a native Premiere caption track. Edit text, timing and typography in Premiere. No empty video track is required.
@@ -7,7 +13,7 @@ Choose one output at the top of the panel. Ava remembers your choice.
 
 Use **Use saved timings** with the sequence’s Words.json to skip recognition. When switching to SRT, Ava asks before disabling its visible overlay. Hide any previous native caption track before creating another output. Premiere controls native tracks and Ava cannot remove them automatically.
 
-1. Download **Ava-Persian-Windows-1.3.0.zip** from [GitHub Releases](https://github.com/MehdiMM/ava-persian-premiere/releases/tag/v1.3.0). Extract it and close Premiere Pro.
+1. Download **Ava-Persian-Windows-1.4.0.zip** from [GitHub Releases](https://github.com/MehdiMM/ava-persian-premiere/releases/tag/v1.4.0). Extract it and close Premiere Pro.
 2. Open File Explorer and paste `C:\Program Files (x86)\Common Files\Adobe\CEP\extensions` into the address bar. Windows may ask for administrator permission.
 3. Copy the complete **local.ava.persian** folder there. If you prefer a per-user installation, use `%APPDATA%\Adobe\CEP\extensions` instead. Use only one location.
 
@@ -21,6 +27,10 @@ C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\local.ava.persian\
     host.jsx
     captions.js
     panel.js
+    extras.js
+    help-en.gif
+    help-fa.gif
+    logo.svg
     looks.js
     fonts/
     movie.js
@@ -29,11 +39,11 @@ C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\local.ava.persian\
 ```
 
 4. Ava is an unsigned development panel. If unsigned panels are already enabled, skip this step. Otherwise review [Adobe’s CEP guide](https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_12.x/Documentation/CEP%2012%20HTML%20Extension%20Cookbook.md) first. Development mode permits **other unsigned extensions** to run for your account too. Only use extensions you trust. If permitted, open Registry Editor and record the previous value. Under `HKEY_CURRENT_USER\Software\Adobe\CSXS.12` for CEP 12, create or set the **String Value** (REG_SZ) named **PlayerDebugMode** to **1**. For CEP 11 use **CSXS.11** instead. Use the CEP runtime version, not the Premiere year.
-5. Restart Premiere and choose **Window → Extensions → Ava Persian**. Check for **On device · 1.3.0**. Select clips or mark In and Out, check the indicated range, then click **Transcribe**.
+5. Restart Premiere and choose **Window → Extensions → Ava Persian**. Check for **On device · 1.4.0**. Select clips or mark In and Out, check the indicated range, then click **Transcribe**.
 
 Styled overlays include **Noto Sans Arabic**, **Vazirmatn**, **Lalezar** and **Jomhuria** offline. Each [font folder](local.ava.persian/fonts) contains its own SIL Open Font License. These files are loaded inside Ava. If you also want the fonts in Premiere’s native SRT controls, install the TTF files in Windows and restart Premiere.
 
-In Styled overlay mode, Ava renders one transparent QuickTime clip aligned to the sequence. **Style** updates that clip in place, keeping the text horizontally centered at 78% of frame height. Click **Classic**, **Pop**, **Mint** or **Neon** to restyle all captions. Customize font, size, text and outline colors, stroke width, box color and opacity, bold and shadow, then click **Apply to all captions**. A preset chosen before transcription becomes the starting style.
+In Styled overlay mode, Ava renders one transparent QuickTime clip aligned to the sequence. **Style** updates that clip in place, keeping text horizontally centered. Standard placement uses 78% of frame height. Click **Classic**, **Pop**, **Mint** or **Neon** to restyle all captions. Customize font, size, text and outline colors, stroke width, box color and opacity, bold and shadow, then click **Apply to all captions**. A preset chosen before transcription becomes the starting style.
 
 Keep the MOV and its matching MOV.json together. Each update writes a new media file and relinks the same timeline clip. Do not delete media referenced by saved projects.
 
@@ -55,6 +65,12 @@ To uninstall, close Premiere and remove only the Ava extension folder. Restore t
 ```text
 C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 ```
+
+برای دیدن راهنمای متحرک، موس رو روی **؟** کنار اسم آوا نگه دار. اگه روش کلیک کنی، راهنما باز می‌مونه. با Esc می‌تونی ببندیش.
+
+توی تب **استایل**، «افزودن +» رو بزن و فایل فونتت رو انتخاب کن یا اسم فونتی رو که روی ویندوز نصب کردی بنویس. فایل فونت روی کامپیوتر خودت می‌مونه.
+
+اگه سکانست عمودیه، برای ریلز یا شورتس جای متن رو انتخاب کن. «نمایش راهنما» محدوده‌ی پیشنهادی رو توی پیش‌نمایش پنل نشون می‌ده. خط‌ها توی خروجی نمیان. اگه قبلاً زیرنویس استایل‌دار ساختی، توی تب استایل «اعمال روی همه‌ی زیرنویس‌ها» رو بزن. برای SRT، جای متن رو توی خود پریمیر تنظیم کن.
 
 بالای پنل انتخاب کن چه خروجی‌ای می‌خوای.
 

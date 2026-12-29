@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.svg" width="88" alt="Ava waveform"></p>
+<p align="center"><img src="docs/logo.gif" width="88" alt="Ava animated logo"></p>
 
 <h1 align="center">Ava Persian · آوا</h1>
 <p align="center">Offline Persian subtitles for Adobe Premiere Pro on Windows</p>
@@ -8,7 +8,7 @@
 
 Ava uses [Telegram’s TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) to transcribe Persian speech from your active sequence. The release includes the model and Windows engine. No account, API key or internet connection is required for transcription.
 
-![Select a video clip in Premiere, click Transcribe in Ava and review the Persian caption track](docs/walkthrough.gif)
+![Select a video clip in Premiere, click Transcribe in Ava and review the Persian subtitle overlay](docs/walkthrough.gif)
 
 *Illustrated walkthrough with one clip. The check mark shows the range Ava will transcribe.*
 
@@ -21,6 +21,12 @@ Ava uses [Telegram’s TinyASR](https://huggingface.co/TelegramMessenger/TinyASR
 ```text
 C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 ```
+
+برای دیدن راهنمای متحرک، موس رو روی **؟** کنار اسم آوا نگه دار. اگه روش کلیک کنی، راهنما باز می‌مونه. با Esc می‌تونی ببندیش.
+
+توی تب **استایل**، «افزودن +» رو بزن و فایل فونتت رو انتخاب کن یا اسم فونتی رو که روی ویندوز نصب کردی بنویس. فایل فونت روی کامپیوتر خودت می‌مونه.
+
+اگه سکانست عمودیه، برای ریلز یا شورتس جای متن رو انتخاب کن. «نمایش راهنما» محدوده‌ی پیشنهادی رو توی پیش‌نمایش پنل نشون می‌ده. خط‌ها توی خروجی نمیان. اگه قبلاً زیرنویس استایل‌دار ساختی، توی تب استایل «اعمال روی همه‌ی زیرنویس‌ها» رو بزن. برای SRT، جای متن رو توی خود پریمیر تنظیم کن.
 
 بالای پنل انتخاب کن چه خروجی‌ای می‌خوای.
 
@@ -51,6 +57,12 @@ C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 
 ## From timeline to subtitles
 
+Hover over **?** beside Ava to play the help GIF. Click to keep it open and press Esc to dismiss. **EN / FA** switches the instructions and the animation.
+
+In **Styled overlay → Style → + Font**, choose a TTF, OTF, WOFF or WOFF2 file, or type the exact name of an installed font. Ava stores imported fonts locally in the panel profile. Reimport the font if you move a project to another machine. Choose a font with Persian characters.
+
+Portrait sequences show **Text placement**. Choose **Instagram Reels** or **YouTube Shorts** before transcribing. To reposition an existing overlay, click **Apply to all captions** in Style. **Show guides** toggles the suggested safe area in Ava’s sample preview only. It never draws guides into exported media. In SRT mode, use the guide as a reference and set the position in Premiere.
+
 Choose one output at the top of the panel. Ava remembers your choice.
 
 - **SRT captions** adds a native Premiere caption track. Edit text, timing and typography in Premiere. No empty video track is required.
@@ -65,11 +77,17 @@ Use **Use saved timings** with the sequence’s Words.json to skip recognition. 
 5. Mute unwanted tracks and click **Transcribe**. Premiere exports a temporary full mix without changing marks. The recognizer reads only the displayed time ranges. All audible tracks within those times are included. Keep the sequence unchanged until the subtitles appear.
 6. Switch languages with **EN / FA**. In overlay mode, use **Style** to adjust the entire subtitle clip, even after reopening the panel.
 
+## Vertical video
+
+![Responsive Ava panel showing Instagram Reels text placement](docs/portrait.png)
+
+The green rectangle is an estimate. Ava targets 56% of frame height for Reels and 61% for Shorts, wraps long lines and moves tall captions up to fit. Reels reserves 14% above, 35% below and 18% on each side. Shorts reserves 15% above, 30% below and 20% on each side. App controls can vary by screen and placement. Check the final video in the target app.
+
 ## Reel styles
 
 ![Four Persian subtitle styles, Classic and Pop above Mint and Neon](docs/presets.png)
 
-In Styled overlay mode, Ava renders one transparent QuickTime clip aligned to the sequence. **Style** updates that clip in place, keeping the text horizontally centered at 78% of frame height. Click **Classic**, **Pop**, **Mint** or **Neon** to restyle all captions. Customize font, size, text and outline colors, stroke width, box color and opacity, bold and shadow, then click **Apply to all captions**. A preset chosen before transcription becomes the starting style.
+In Styled overlay mode, Ava renders one transparent QuickTime clip aligned to the sequence. **Style** updates that clip in place, keeping text horizontally centered. Standard placement uses 78% of frame height. Click **Classic**, **Pop**, **Mint** or **Neon** to restyle all captions. Customize font, size, text and outline colors, stroke width, box color and opacity, bold and shadow, then click **Apply to all captions**. A preset chosen before transcription becomes the starting style.
 
 Keep the MOV and its matching MOV.json together. Each update writes a new media file and relinks the same timeline clip. Do not delete media referenced by saved projects.
 
@@ -92,7 +110,7 @@ Each run creates a dated folder under `%USERPROFILE%\Videos\Ava Persian`.
 
 <p align="center">
 <img src="docs/ready.png" width="48%" align="top" alt="Ava ready to transcribe the active sequence">
-<img src="docs/captions.png" width="48%" align="top" alt="Persian Style tab with Mint selected">
+<img src="docs/captions.png" width="48%" align="top" alt="Persian Style tab and portrait guide">
 </p>
 
 *Panel screenshots rendered outside Premiere with example settings.*

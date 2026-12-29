@@ -24,6 +24,20 @@ const app={path:'C:/Program Files/Adobe/Adobe Premiere Pro 2027',project:{docume
 const host=vm.createContext({app,File:function(f){this.fsName=f;this.exists=fs.existsSync(f);this.name=path.basename(f)},ProjectItemType:{BIN:2}});
 function run(file,ctx){vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx)}
 run('host.jsx',host);
+const shape=()=>host.AvaPersianHost.info().split('\n')[3];
+assert.equal(shape(),'360,640,15');
+const looks=vm.createContext({window:{}});
+run('looks.js',looks);
+const {zone}=looks.window.AvaLooks;
+for(const platform of ['shorts','reels']){
+    assert.equal(zone(1920,1080,platform),null);
+    assert.equal(zone(1080,1080,platform),null);
+    const z=zone(1080,1920,platform);
+    assert.equal(z.left+z.right,1);
+    assert(z.anchor>z.top&&z.anchor<z.bottom&&z.bottom<=.70);
+}
+assert.equal(zone(1080,1920,'standard'),null);
+console.log('Sequence geometry and portrait placement rules passed.');
 const scope=()=>host.AvaPersianHost.info().split('\n')[2];
 assert.equal(scope(),'full|0.04|0,15');
 marks=[3,8];assert.equal(scope(),'marks|0.04|3,8');
