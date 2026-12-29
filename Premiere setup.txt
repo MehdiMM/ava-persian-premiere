@@ -1,12 +1,12 @@
-Ava Persian 1.0.1 for Windows x64
+Ava Persian 1.1.0 for Windows x64
 
 Close Premiere. Copy the complete local.ava.persian folder into
 C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\
 Keep engine\recognize.exe, engine\fa.tzf and engine\vad.onnx together.
 This unsigned development panel requires CEP development mode.
 
-Open Premiere > Window > Extensions > Ava Persian. Check for 1.0.1.
-Open your sequence and click Transcribe. Leave the timeline unchanged until the captions appear.
+Open Premiere > Window > Extensions > Ava Persian. Check for 1.1.0.
+Select clips or mark In and Out, check the displayed range, then click Transcribe. Selected time ranges override marks. Without either, Ava uses the full sequence. Leave the timeline unchanged until the captions appear.
 If asked for a preset, select Waveform Audio 48kHz 16-bit.epr in Premiere's MediaIO\systempresets\3F3F3F3F_57415645 folder.
 
 Audio stays local. Allow about 700 MB of temporary disk space per hour.
@@ -23,6 +23,16 @@ C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 
 پریمیر رو دوباره باز کن، از منوی Window → Extensions → Ava Persian برو توی آوا و سکانست رو باز کن. Transcribe رو بزن و پوف! زیرنویس فارسی روی تایم‌لاینته. ✨
 
-آوا صدای کل سکانس رو می‌گیره. اگه صدای یه ترک رو نمی‌خوای، قبلش میوتش کن.
+بالای دکمه‌ی Transcribe یه تیک می‌بینی که نشون می‌ده آوا کدوم قسمت رو زیرنویس می‌کنه.
+
+- ✓ Selection اگه کلیپی رو انتخاب کنی، فقط همون بازه زیرنویس می‌شه، حتی اگه بیرون In و Out باشه. چند تا کلیپ جدا انتخاب کنی، فاصله‌ی بینشون رو رد می‌کنه.
+- ✓ In / Out اگه چیزی انتخاب نکرده باشی، آوا خودش می‌ره سراغ محدوده‌ای که علامت زدی.
+- ✓ Full sequence اگه نه کلیپی انتخاب کردی نه محدوده‌ای مشخص کردی، کل سکانس زیرنویس می‌شه.
+
+صدای همه‌ی ترک‌های روشن توی اون بازه شنیده می‌شه. اگه صدای یه ترک رو نمی‌خوای، قبلش میوتش کن.
+
+برای زیرنویس ریلز، Build word by word رو انتخاب کن. با اسلایدر مشخص کن چند کلمه کنار هم بمونن. مثلاً اگه بذاری روی ۵، هر کلمه که گفته می‌شه به قبلی‌ها اضافه می‌شه و بعد از پنج کلمه گروه بعدی شروع می‌شه. اگه می‌خوای جمله یه‌جا بیاد، Full sentence رو بزن.
+
+برای عوض کردن فونت، بعد از زیرنویس توی تب Style فونت رو انتخاب کن و Add styled copy رو بزن. آوا از روی زمان‌بندی قبلی یه ترک جدید می‌سازه. ترک قبلی رو مخفی کن. اگه پریمیر فونت رو عوض نکرد، زیرنویس‌ها رو انتخاب کن و توی Properties فونت رو تنظیم کن.
 
 اگه آوا توی منو نبود، ممکنه لازم باشه حالت توسعه‌ی CEP رو فعال کنی.

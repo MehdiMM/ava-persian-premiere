@@ -69,10 +69,10 @@
         return Error('Could not start the speech engine.\n' + (e.code ? e.code + ': ' : '') + e.message +
             '\nPath: ' + engine + (fs.existsSync(engine) ? '' : '\n(No file exists at this path.)'));
     }
-    function recognize(wav) {
+    function recognize(wav,out,start,end,index,total) {
         return new Promise((resolve,reject) => {
             let proc;
-            try { proc = cp.spawn(engine,[wav,folder],{windowsHide:true}); }
+            try { proc = cp.spawn(engine,[wav,out,String(start),String(end)],{windowsHide:true}); }
             catch (e) { reject(spawnError(e)); return; }
             task = proc;
             let rest = '', error = '';
@@ -81,8 +81,8 @@
                 const parts = (rest+data.toString()).split('\n');
                 rest = parts.pop();
                 for (const n of parts) if (/^\d+\r?$/.test(n)) {
-                    el('progress').value = Number(n);
-                    status('Transcribing Persian · '+n+'%');
+                    el('progress').value = (100*index+Number(n))/total;
+                    status('Transcribing Persian · '+Math.round(el('progress').value)+'%');
                 }
             });
             proc.once('error',e => reject(spawnError(e)));
@@ -91,65 +91,158 @@
                     'The speech engine stopped early (' + (signal || 'exit code ' + code) + ').\nPath: ' + engine)));
         });
     }
+    const fmt = node(path.join(root,'captions.js'));
+    let last, busy=false, polling=false, shown;
+    const fonts = ['IRANSans','IRANYekan','B Yekan','Tahoma'];
+    function tab(style) {
+        el('speech').hidden=style;
+        el('style').hidden=!style;
+        el('styleTab').setAttribute('aria-pressed',String(style));
+        el('speechTab').setAttribute('aria-pressed',String(!style));
+    }
+    el('styleTab').onclick=()=>tab(true);
+    el('speechTab').onclick=()=>tab(false);
+    function options() {
+        el('slider').hidden=el('mode').value!=='build';
+        el('value').textContent=el('count').value;
+        const font=el('font').value;
+        el('sample').style.fontFamily=font || 'sans-serif';
+        el('hint').textContent=font
+            ? 'Use this font on the next run or add a new track from the last run. Hide the old track. Premiere may override XML fonts.'
+            : 'Use Premiere styling. Add a copy to change the display mode without transcribing again.';
+        for(const key of ['mode','count','font']) localStorage.setItem('ava-'+key,el(key).value);
+    }
+    for(const key of ['mode','count','font']) {
+        const val=localStorage.getItem('ava-'+key);
+        if(val) el(key).value=val;
+        el(key).oninput=el(key).onchange=options;
+    }
+    options();
+    function parse(reply) {
+        const [id,app,raw]=reply.replace(/\r/g,'').split('\n');
+        const [mode,frame,spans]=raw.split('|');
+        const ranges=spans.split(';').map(s=>s.split(',').map(Number));
+        if(!Number(frame) || !ranges.every(([a,b])=>a>=0 && b>a)) throw Error('Check timeline marks.');
+        return {id,app,raw,mode,frame:Number(frame),ranges};
+    }
+    function display(info) {
+        shown=info;
+        el('scope').textContent='✓ '+({selection:'Selection',marks:'In / Out',full:'Full sequence'})[info.mode];
+        el('times').textContent=info.ranges.map(pair=>pair.map(fmt.stamp).join(' → ')).join('\n');
+    }
+    async function poll() {
+        if(polling||busy||document.hidden)return;
+        polling=true;
+        try {
+            const info=parse(await host('info'));
+            if(!busy && (!shown||shown.raw!==info.raw||shown.id!==info.id)) display(info);
+        } catch(e) {
+            if(!busy){shown=null;el('scope').textContent='—';el('times').textContent=e.message;}
+        } finally {polling=false;}
+    }
+    poll();
+    setInterval(poll,700);
+    function lock(value) {
+        busy=value;
+        for(const key of ['go','browse','font','mode','count'])el(key).disabled=value;
+        el('apply').disabled=value||!last;
+        el('progress').hidden=!value;
+        el('stop').hidden=true;
+        if(value)el('progress').removeAttribute('value');
+    }
+    async function create(copy) {
+        const limit=el('mode').value==='build'?Number(el('count').value):0;
+        const cues=fmt.captions(last.parts,last.frame,limit);
+        if(!cues.length)throw Error('No speech detected in this range.');
+        const font=el('font').value;
+        const base=path.join(folder,copy?'Ava-'+Date.now():'Persian');
+        fs.writeFileSync(base+'.srt',fmt.srt(cues),'utf8');
+        let file=base+'.srt';
+        if(fonts.includes(font)) {
+            file=base+'.xml';
+            fs.writeFileSync(file,fmt.ttml(cues,font),'utf8');
+        }
+        el('show').hidden=false;
+        status('Creating captions…');
+        try { await host('attach',last.id,file); }
+        catch(e) {
+            if(!font || !/Premiere declined|Caption file imported/.test(e.message))throw e;
+            await host('attach',last.id,base+'.srt');
+            status('Premiere could not use the styled XML. SRT track added. Select the captions and set '+font+' in Properties.');
+            return;
+        }
+        status((copy?'New track added. Hide the previous track.':'Persian caption track added.')+
+            (font?' If Premiere overrides '+font+', select the captions and set it in Properties.':''));
+    }
+    el('apply').onclick=async()=>{
+        if(!last||busy)return;
+        lock(true);
+        try {await create(true);} catch(e){status(e.message,true);} finally {lock(false);}
+    };
     el('go').onclick = async function () {
-        if (this.disabled) return;
-        this.disabled = el('browse').disabled = true;
-        cancel = false;
-        el('result').hidden = true;
-        el('progress').removeAttribute('value');
-        el('progress').hidden = false;
-        status('Reading the active sequence…');
+        if(busy)return;
+        lock(true);
+        cancel=false;
+        status('Reading timeline…');
         let temp;
         try {
-            const [id,app] = (await host('info')).split('\n');
-            for (const required of [engine, path.join(root,'engine','fa.tzf'), path.join(root,'engine','vad.onnx')]) {
-                if (!fs.existsSync(required)) throw Error('Ava installation incomplete. Restore the entire extension folder. Missing file: ' + required);
-            }
-            const candidates = presets(app);
-            temp = fs.mkdtempSync(path.join(os.tmpdir(),'ava-'));
-            const wav = path.join(temp,'mix.wav');
+            const info=parse(await host('info'));
+            display(info);
+            const {id,app,ranges,raw,frame}=info;
+            for (const required of [engine,path.join(root,'engine','fa.tzf'),path.join(root,'engine','vad.onnx')])
+                if(!fs.existsSync(required))throw Error('Missing file: '+required);
+            const candidates=presets(app);
+            temp=fs.mkdtempSync(path.join(os.tmpdir(),'ava-'));
+            const wav=path.join(temp,'mix.wav');
             let chosen;
             status('Mixing timeline audio…');
-            for (let i=0;i<candidates.length;i+=75) {
-                try { chosen = await host('mix',id,candidates.slice(i,i+75),wav); break; }
-                catch(e) { if (!/^No WAV preset/.test(e.message)) throw e; }
+            for(let i=0;i<candidates.length;i+=75){
+                try {chosen=await host('mix',id,candidates.slice(i,i+75),wav,raw);break;}
+                catch(e){if(!/^No WAV preset/.test(e.message))throw e;}
             }
-            if (!chosen) throw Error('Choose a Waveform Audio .epr preset below, then retry.');
+            if(!chosen)throw Error('Choose a Waveform Audio .epr preset below, then retry.');
             localStorage.setItem('avaWav',chosen);
             showPreset();
-            const parent = path.join(os.homedir(),isWin ? 'Videos' : 'Movies','Ava Persian');
-            fs.mkdirSync(parent,{recursive:true});
-            const stamp = new Date().toISOString().replace(/[:.]/g,'-');
-            folder = path.join(parent,'Premiere '+stamp);
-            status('Loading TinyASR…');
-            el('stop').hidden = false;
-            await recognize(wav);
-            task = null;
-            el('stop').hidden = true;
-            el('preview').textContent = fs.readFileSync(path.join(folder,'Transcript.txt'),'utf8');
-            el('result').hidden = false;
-            status('Creating captions…');
-            status(await host('attach',id,path.join(folder,'Persian.srt')));
-        } catch(e) { status(e.message,true); }
-        finally {
-            task = null;
-            if (temp) {
-                try { fs.unlinkSync(path.join(temp,'mix.wav')); } catch (_) {}
-                try { fs.rmdirSync(temp); } catch (_) {}
+            const parts=[];
+            el('stop').hidden=false;
+            for(let i=0;i<ranges.length;i++){
+                const [start,end]=ranges[i],out=path.join(temp,'part');
+                if(cancel)throw Error('Cancelled.');
+                status('Loading TinyASR…');
+                try {
+                    await recognize(wav,out,start,end,i,ranges.length);
+                    const words=JSON.parse(fs.readFileSync(path.join(out,'Words.json'),'utf8'));
+                    parts.push({start,end,words:words.map(w=>({...w,start:start+w.start,end:Math.min(end,start+w.end)}))});
+                }catch(e){if(!/^No speech detected/.test(e.message))throw e;}
+                finally {task=null;}
             }
-            this.disabled = el('browse').disabled = false;
-            el('stop').hidden = el('progress').hidden = true;
+            el('stop').hidden=true;
+            if(!parts.length)throw Error('No speech detected in the selected audio.');
+            const parent=path.join(os.homedir(),isWin?'Videos':'Movies','Ava Persian');
+            const nextFolder=path.join(parent,'Premiere '+new Date().toISOString().replace(/[:.]/g,'-'));
+            fs.mkdirSync(nextFolder,{recursive:true});
+            fs.writeFileSync(path.join(nextFolder,'Words.json'),JSON.stringify(parts.flatMap(p=>p.words)));
+            fs.writeFileSync(path.join(nextFolder,'Transcript.txt'),fmt.captions(parts,frame,0).map(c=>c.text).join('\n'));
+            folder=nextFolder;
+            last={id,frame,parts};
+            await create(false);
+        } catch(e){status(e.message,true);}
+        finally {
+            task=null;
+            if(temp){
+                for(const name of ['mix.wav','part/Words.json','part/Transcript.txt','part/Persian.srt'])
+                    try{fs.unlinkSync(path.join(temp,name));}catch(_){}
+                try{fs.rmdirSync(path.join(temp,'part'));}catch(_){}
+                try{fs.rmdirSync(temp);}catch(_){}
+            }
+            lock(false);
         }
     };
+
     el('stop').onclick = () => { if(task) { cancel = true; task.kill(); } };
     el('show').onclick = () => {
         const opener = isWin ? path.join(process.env.SystemRoot || 'C:\\Windows','explorer.exe') : '/usr/bin/open';
         cp.spawn(opener,[folder]).once('error',e => status('Could not open the folder. ' + e.message + '\nPath: ' + opener,true));
-    };
-    el('copy').onclick = () => {
-        const r = document.createRange(); r.selectNodeContents(el('preview'));
-        const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-        document.execCommand('copy'); s.removeAllRanges();
     };
     el('browse').onclick = () => {
         if (window.cep && window.cep.fs && window.cep.fs.showOpenDialog) {

@@ -106,6 +106,23 @@ impl Reader {
         Ok(Reader { file, rate, frames, left: frames, channels, width, float, surround, raw: Vec::new() })
     }
 
+    /// Called once, with the reader positioned at the first audio frame.
+    pub fn restrict(&mut self, start: f64, end: f64) -> Result<(), String> {
+        if !start.is_finite() || !end.is_finite() || start < 0.0 || start >= end {
+            return Err("Invalid sequence range.".into());
+        }
+        let frame = |seconds: f64| (seconds * f64::from(self.rate)).round() as u64;
+        let first = frame(start);
+        let last = frame(end).min(self.frames);
+        if first >= last || end > self.frames as f64 / f64::from(self.rate) + 0.10 {
+            return Err("The selected range is outside the exported WAV. Check sequence duration.".into());
+        }
+        skip(&mut self.file, first * (self.width * self.channels) as u64)?;
+        self.frames = last - first;
+        self.left = self.frames;
+        Ok(())
+    }
+
     fn sample(&self, b: &[u8]) -> f32 {
         let v = match (self.float, self.width) {
             (true, 4) => f32::from_le_bytes([b[0], b[1], b[2], b[3]]),

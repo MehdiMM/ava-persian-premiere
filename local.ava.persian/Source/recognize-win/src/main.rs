@@ -41,10 +41,15 @@ fn main() -> ExitCode {
 }
 
 fn run(args: &[OsString]) -> Result<(), String> {
-    let [input, folder] = args else {
-        return Err("Usage: recognize MEDIA OUTPUT_DIRECTORY".into());
+    let (input, folder, range) = match args {
+        [input, folder] => (input, folder, None),
+        [input, folder, start, end] => {
+            let seconds = |v: &OsString| v.to_string_lossy().parse::<f64>().map_err(|_| "Invalid time.");
+            (input, folder, Some((seconds(start)?, seconds(end)?)))
+        }
+        _ => return Err("Usage: recognize MEDIA OUTPUT_DIRECTORY [START_SECONDS END_SECONDS]".into()),
     };
-    recognize(Path::new(input), Path::new(folder))
+    recognize(Path::new(input), Path::new(folder), range)
 }
 
 fn report(value: i64) {
@@ -75,7 +80,7 @@ fn threads() -> usize {
     (logical / 2).clamp(1, 6)
 }
 
-fn recognize(input: &Path, folder: &Path) -> Result<(), String> {
+fn recognize(input: &Path, folder: &Path, range: Option<(f64, f64)>) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| format!("Cannot locate recognize.exe: {e}"))?;
     let root: PathBuf = exe.parent().map(Path::to_path_buf).unwrap_or_default();
     let mut models = tinyasr::Models::load_file(root.join("fa.tzf"), root.join("vad.onnx"))
@@ -85,6 +90,9 @@ fn recognize(input: &Path, folder: &Path) -> Result<(), String> {
     let mut words = Vec::new();
 
     let mut audio = wav::Reader::open(input)?;
+    if let Some((start, end)) = range {
+        audio.restrict(start, end)?;
+    }
     let mut resampler = resample::Resampler::new(audio.rate, RATE as u32)?;
     let duration = audio.frames as f64 / f64::from(audio.rate);
 

@@ -1,6 +1,6 @@
 # Install Ava Persian on Windows x64
 
-1. Download **Ava-Persian-Windows-1.0.1.zip** from [GitHub Releases](https://github.com/MehdiMM/ava-persian-premiere/releases/tag/v1.0.1). Extract it and close Premiere Pro.
+1. Download **Ava-Persian-Windows-1.1.0.zip** from [GitHub Releases](https://github.com/MehdiMM/ava-persian-premiere/releases/tag/v1.1.0). Extract it and close Premiere Pro.
 2. Open File Explorer and paste `C:\Program Files (x86)\Common Files\Adobe\CEP\extensions` into the address bar. Windows may ask for administrator permission.
 3. Copy the complete **local.ava.persian** folder there. If you prefer a per-user installation, use `%APPDATA%\Adobe\CEP\extensions` instead. Use only one location.
 
@@ -12,12 +12,13 @@ C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\local.ava.persian\
     engine\vad.onnx
     index.html
     host.jsx
+    captions.js
     panel.js
     style.css
 ```
 
 4. Ava is an unsigned development panel. If unsigned panels are already enabled, skip this step. Otherwise review [Adobe’s CEP guide](https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_12.x/Documentation/CEP%2012%20HTML%20Extension%20Cookbook.md) first. Development mode permits **other unsigned extensions** to run for your account too. Only use extensions you trust. If permitted, open Registry Editor and record the previous value. Under `HKEY_CURRENT_USER\Software\Adobe\CSXS.12` for CEP 12, create or set the **String Value** (REG_SZ) named **PlayerDebugMode** to **1**. For CEP 11 use **CSXS.11** instead. Use the CEP runtime version, not the Premiere year.
-5. Restart Premiere and choose **Window → Extensions → Ava Persian**. Check for **On device · 1.0.1**. Open a sequence and click **Transcribe**.
+5. Restart Premiere and choose **Window → Extensions → Ava Persian**. Check for **On device · 1.1.0**. Select clips or mark In and Out, check the indicated range, then click **Transcribe**.
 
 ## Troubleshooting
 
@@ -40,7 +41,17 @@ C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 
 پریمیر رو دوباره باز کن، از منوی **Window → Extensions → Ava Persian** برو توی آوا و سکانست رو باز کن. **Transcribe** رو بزن و پوف! زیرنویس فارسی روی تایم‌لاینته. ✨
 
-آوا صدای کل سکانس رو می‌گیره. اگه صدای یه ترک رو نمی‌خوای، قبلش میوتش کن.
+بالای دکمه‌ی Transcribe یه تیک می‌بینی که نشون می‌ده آوا کدوم قسمت رو زیرنویس می‌کنه.
+
+- **✓ Selection** اگه کلیپی رو انتخاب کنی، فقط همون بازه زیرنویس می‌شه، حتی اگه بیرون In و Out باشه. چند تا کلیپ جدا انتخاب کنی، فاصله‌ی بینشون رو رد می‌کنه.
+- **✓ In / Out** اگه چیزی انتخاب نکرده باشی، آوا خودش می‌ره سراغ محدوده‌ای که علامت زدی.
+- **✓ Full sequence** اگه نه کلیپی انتخاب کردی نه محدوده‌ای مشخص کردی، کل سکانس زیرنویس می‌شه.
+
+صدای همه‌ی ترک‌های روشن توی اون بازه شنیده می‌شه. اگه صدای یه ترک رو نمی‌خوای، قبلش میوتش کن.
+
+برای زیرنویس ریلز، **Build word by word** رو انتخاب کن. با اسلایدر مشخص کن چند کلمه کنار هم بمونن. مثلاً اگه بذاری روی ۵، هر کلمه که گفته می‌شه به قبلی‌ها اضافه می‌شه و بعد از پنج کلمه گروه بعدی شروع می‌شه. اگه می‌خوای جمله یه‌جا بیاد، **Full sentence** رو بزن.
+
+برای عوض کردن فونت، بعد از زیرنویس توی تب **Style** فونت رو انتخاب کن و **Add styled copy** رو بزن. آوا از روی زمان‌بندی قبلی یه ترک جدید می‌سازه. ترک قبلی رو مخفی کن. اگه پریمیر فونت رو عوض نکرد، زیرنویس‌ها رو انتخاب کن و توی Properties فونت رو تنظیم کن.
 
 اگه ویندوز اجازه‌ی کپی نداد، می‌تونی به‌جاش از مسیر زیر استفاده کنی. آوا رو فقط توی یکی از این دو مسیر نصب کن.
 

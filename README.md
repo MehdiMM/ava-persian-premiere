@@ -10,7 +10,7 @@ Ava uses [Telegram’s TinyASR](https://huggingface.co/TelegramMessenger/TinyASR
 
 ![Select a video clip in Premiere, click Transcribe in Ava and review the Persian caption track](docs/walkthrough.gif)
 
-*Illustrated walkthrough with one clip. Ava transcribes the full active sequence, including all audible tracks.*
+*Illustrated walkthrough with one clip. The check mark shows the range Ava will transcribe.*
 
 ## چطوری زیرنویس بسازم؟
 
@@ -24,7 +24,17 @@ C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 
 پریمیر رو دوباره باز کن، از منوی **Window → Extensions → Ava Persian** برو توی آوا و سکانست رو باز کن. **Transcribe** رو بزن و پوف! زیرنویس فارسی روی تایم‌لاینته. ✨
 
-آوا صدای کل سکانس رو می‌گیره. اگه صدای یه ترک رو نمی‌خوای، قبلش میوتش کن.
+بالای دکمه‌ی Transcribe یه تیک می‌بینی که نشون می‌ده آوا کدوم قسمت رو زیرنویس می‌کنه.
+
+- **✓ Selection** اگه کلیپی رو انتخاب کنی، فقط همون بازه زیرنویس می‌شه، حتی اگه بیرون In و Out باشه. چند تا کلیپ جدا انتخاب کنی، فاصله‌ی بینشون رو رد می‌کنه.
+- **✓ In / Out** اگه چیزی انتخاب نکرده باشی، آوا خودش می‌ره سراغ محدوده‌ای که علامت زدی.
+- **✓ Full sequence** اگه نه کلیپی انتخاب کردی نه محدوده‌ای مشخص کردی، کل سکانس زیرنویس می‌شه.
+
+صدای همه‌ی ترک‌های روشن توی اون بازه شنیده می‌شه. اگه صدای یه ترک رو نمی‌خوای، قبلش میوتش کن.
+
+برای زیرنویس ریلز، **Build word by word** رو انتخاب کن. با اسلایدر مشخص کن چند کلمه کنار هم بمونن. مثلاً اگه بذاری روی ۵، هر کلمه که گفته می‌شه به قبلی‌ها اضافه می‌شه و بعد از پنج کلمه گروه بعدی شروع می‌شه. اگه می‌خوای جمله یه‌جا بیاد، **Full sentence** رو بزن.
+
+برای عوض کردن فونت، بعد از زیرنویس توی تب **Style** فونت رو انتخاب کن و **Add styled copy** رو بزن. آوا از روی زمان‌بندی قبلی یه ترک جدید می‌سازه. ترک قبلی رو مخفی کن. اگه پریمیر فونت رو عوض نکرد، زیرنویس‌ها رو انتخاب کن و توی Properties فونت رو تنظیم کن.
 
 اگه آوا توی منو نبود، ممکنه لازم باشه حالت توسعه‌ی CEP رو فعال کنی. [راهنمای نصب](INSTALL.md)
 
@@ -34,26 +44,31 @@ C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 
 1. Download the **Ava-Persian-Windows** ZIP from [Releases](https://github.com/MehdiMM/ava-persian-premiere/releases/latest). GitHub’s source archives omit the executable.
 2. [Install the unsigned CEP panel](INSTALL.md) and open **Window → Extensions → Ava Persian**.
-3. Open a sequence, mute unwanted tracks and click **Transcribe**. Ava mixes the full timeline. Leave it unchanged until transcription finishes.
-4. Review the caption track and correct names and timing. Use **Copy text** for the transcript or **Show files** for the saved files.
+3. Check the automatic range indicator. **Selection** overrides **In / Out**, including clips outside the marks. Linked or overlapping clips count once. Gaps between separate selections stay empty. Clear the selection to use In / Out, or clear both to use the full sequence.
+4. Choose **Full sentence** or **Build word by word**. In build mode each word appears as spoken and stays until the next group. The slider sets a maximum of 3–10 words, initially 5. Sentence endings and pauses can start a new group sooner.
+5. Mute unwanted tracks and click **Transcribe**. Premiere exports a temporary full mix without changing marks. The recognizer reads only the displayed time ranges. All audible tracks within those times are included. Keep the sequence unchanged until the track appears.
+6. Use **Style → Add styled copy** after transcription for another track without running recognition again. Pick IRANSans, IRANYekan, B Yekan or Tahoma. Fonts must be installed locally. Hide the previous track. Copies use the original recognition results for the current panel session and do not include manual edits.
+
+Premiere controls the appearance of imported [TTML captions](https://helpx.adobe.com/ie/premiere/desktop/add-text-images/insert-captions/supported-file-formats-for-captions.html). If it ignores the XML font, select the captions together and choose that font in Properties. Premiere default uses SRT. Review timing on the timeline and use **Show files** for the transcript.
 
 Each run creates a dated folder under `%USERPROFILE%\Videos\Ava Persian`.
 
 | File | Contents |
 | --- | --- |
 | Persian.srt | Timed subtitles. Keep this file with your project. |
+| Persian.xml | Styled TTML when a font is selected. Keep the imported file in place. |
 | Transcript.txt | Plain Persian text |
-| Words.json | Recognized words and timestamps in seconds |
+| Words.json | Recognized words and timestamps in seconds from sequence start |
 
 <details>
 <summary>Panel screenshots</summary>
 
 <p align="center">
 <img src="docs/ready.png" width="48%" align="top" alt="Ava ready to transcribe the active sequence">
-<img src="docs/captions.png" width="48%" align="top" alt="Example right-to-left Persian transcript with copy and file controls">
+<img src="docs/captions.png" width="48%" align="top" alt="Style tab with IRANYekan selected">
 </p>
 
-*Panel screenshots rendered outside Premiere with a sample transcript.*
+*Panel screenshots rendered outside Premiere with example settings.*
 
 </details>
 
