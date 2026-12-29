@@ -1,12 +1,15 @@
-AVA PERSIAN  /  آوا
-Premiere Pro panel · Apple silicon · macOS 13 or later
+Ava Persian 1.0.1 for Windows x64
 
-On this Mac the panel is installed. Restart Premiere and open Window › Extensions › Ava Persian. Open a sequence, mute distracting audio, then click Transcribe. Leave the timeline unchanged until the new editable caption track appears.
+Close Premiere. Copy the complete local.ava.persian folder into
+%APPDATA%\Adobe\CEP\extensions\
+Keep engine\recognize.exe, engine\fa.tzf and engine\vad.onnx together.
+This unsigned development panel requires CEP development mode.
 
-The Persian TinyASR model and Silero speech detector load locally. No account, download, external transcription app or network connection is required. The panel mixes the full sequence through Premiere’s own audio export. Keep the SRT file in place. Show files opens the folder with Persian.srt, Transcript.txt and Words.json under Movies/Ava Persian. Word times are in seconds. Use Copy text for the Persian transcript.
+Open Premiere > Window > Extensions > Ava Persian. Check for 1.0.1.
+Open your sequence and click Transcribe. Leave the timeline unchanged until the captions appear.
+If asked for a preset, select Waveform Audio 48kHz 16-bit.epr in Premiere's MediaIO\systempresets\3F3F3F3F_57415645 folder.
 
-If Premiere cannot find an audio preset, choose a Waveform Audio .epr preset once at the bottom of the panel. You can save one from Premiere using Waveform Audio, 48 kHz stereo. The panel remembers it. Keep free space for a temporary WAV. An hour of 48 kHz 16-bit stereo takes about 700 MB.
-
-This unsigned local CEP development extension requires a CEP-enabled Premiere installation (22 or later). This Mac already has CEP 11 and 12 development mode enabled. No system preferences were changed. Premiere was unavailable for a live test. The panel and ExtendScript were tested with a simulated host and real offline recognition.
-
-For manual installation, place the local.ava.persian folder in ~/Library/Application Support/Adobe/CEP/extensions/ and restart Premiere. To uninstall, quit Premiere and remove that folder only. For licensing and rebuilding, see NOTICE.txt inside the extension.
+Audio stays local. Allow about 700 MB of temporary disk space per hour.
+Show files opens %USERPROFILE%\Videos\Ava Persian. Keep Persian.srt in place.
+If automatic caption import fails, import Persian.srt and drag it to the start of the sequence.
+For licenses and rebuild instructions see local.ava.persian\NOTICE.txt.

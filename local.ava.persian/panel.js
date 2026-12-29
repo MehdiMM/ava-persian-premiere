@@ -80,7 +80,7 @@
             proc.stdout.on('data',data=>{
                 const parts = (rest+data.toString()).split('\n');
                 rest = parts.pop();
-                for (const n of parts) if (/^\d+$/.test(n)) {
+                for (const n of parts) if (/^\d+\r?$/.test(n)) {
                     el('progress').value = Number(n);
                     status('Transcribing Persian · '+n+'%');
                 }
@@ -102,6 +102,9 @@
         let temp;
         try {
             const [id,app] = (await host('info')).split('\n');
+            for (const required of [engine, path.join(root,'engine','fa.tzf'), path.join(root,'engine','vad.onnx')]) {
+                if (!fs.existsSync(required)) throw Error('Ava installation incomplete. Restore the entire extension folder. Missing file: ' + required);
+            }
             const candidates = presets(app);
             temp = fs.mkdtempSync(path.join(os.tmpdir(),'ava-'));
             const wav = path.join(temp,'mix.wav');
