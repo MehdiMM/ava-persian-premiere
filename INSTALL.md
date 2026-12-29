@@ -1,11 +1,11 @@
 # Install Ava Persian on Windows x64
 
 1. Download **Ava-Persian-Windows-1.0.1.zip** from [GitHub Releases](https://github.com/MehdiMM/ava-persian-premiere/releases/tag/v1.0.1). Extract it and close Premiere Pro.
-2. Press **Win + R**, paste `%APPDATA%\Adobe` and press Enter. Create the folders **CEP** and **extensions** inside it if needed.
-3. Copy the complete **local.ava.persian** folder into **CEP\extensions**. Check these paths. There should be only one level named local.ava.persian.
+2. Open File Explorer and paste `C:\Program Files (x86)\Common Files\Adobe\CEP\extensions` into the address bar. Windows may ask for administrator permission.
+3. Copy the complete **local.ava.persian** folder there. If you prefer a per-user installation, use `%APPDATA%\Adobe\CEP\extensions` instead. Use only one location.
 
 ```text
-%APPDATA%\Adobe\CEP\extensions\local.ava.persian\
+C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\local.ava.persian\
     CSXS\manifest.xml
     engine\recognize.exe
     engine\fa.tzf
@@ -21,7 +21,7 @@
 
 ## Troubleshooting
 
-- **Old version or missing panel** — Check folder nesting and the CEP version. Look for an older copy in `C:\Program Files (x86)\Common Files\Adobe\CEP\extensions`. Back up any old Ava folder outside the extensions directories before replacing it.
+- **Old version or missing panel** — Check folder nesting and the CEP version. Check both the system folder and `%APPDATA%\Adobe\CEP\extensions` for duplicate copies. Back up any old Ava folder outside the extensions directories before replacing it.
 - **Missing engine** — Use the release ZIP. Check the three engine files above. If Windows flags the executable, review the alert before proceeding.
 - **Preset prompt** — Click **Choose** and select **Waveform Audio 48kHz 16-bit.epr** inside your Premiere installation under `MediaIO\systempresets\3F3F3F3F_57415645`. Allow about 700 MB of free space per hour for temporary WAV audio.
 - **Missing captions** — Open **Show files**, import **Persian.srt** into Premiere and drag it to the beginning of the sequence. Check that the dialogue track is audible if no speech was detected.
@@ -30,16 +30,24 @@ To uninstall, close Premiere and remove only the Ava extension folder. Restore t
 
 ## راهنمای نصب فارسی
 
-۱. فایل زیپ ویندوز را از بخش Releases دانلود و استخراج کنید و پریمیر را ببندید.
+[نسخه‌ی ویندوز رو از اینجا بگیر](https://github.com/MehdiMM/ava-persian-premiere/releases/latest). اسم فایل با **Ava-Persian-Windows** شروع می‌شه.
 
-۲. کلیدهای Win + R را بزنید و مسیر زیر را باز کنید. اگر پوشه‌ها وجود ندارند، آن‌ها را بسازید.
+پریمیر رو ببند، فایل زیپ ویندوز رو از حالت فشرده دربیار و کل پوشه‌ی `local.ava.persian` رو کپی کن اینجا 👇
+
+```text
+C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
+```
+
+پریمیر رو دوباره باز کن، از منوی **Window → Extensions → Ava Persian** برو توی آوا و سکانست رو باز کن. **Transcribe** رو بزن و پوف! زیرنویس فارسی روی تایم‌لاینته. ✨
+
+آوا صدای کل سکانس رو می‌گیره. اگه صدای یه ترک رو نمی‌خوای، قبلش میوتش کن.
+
+اگه ویندوز اجازه‌ی کپی نداد، می‌تونی به‌جاش از مسیر زیر استفاده کنی. آوا رو فقط توی یکی از این دو مسیر نصب کن.
 
 ```text
 %APPDATA%\Adobe\CEP\extensions
 ```
 
-۳. پوشهٔ local.ava.persian را کامل در این مسیر کپی کنید. فایل recognize.exe باید داخل پوشهٔ engine باشد.
+اگه آوا توی منو نبود، ممکنه لازم باشه حالت توسعه‌ی CEP رو فعال کنی. آوا امضای دیجیتال نداره. قبل از تغییر تنظیمات، مرحله‌ی ۴ بالا رو بخون. با فعال کردن این گزینه، بقیه‌ی افزونه‌های بدون امضا هم می‌تونن اجرا بشن.
 
-۴. این افزونه امضای دیجیتال ندارد. اگر حالت توسعه فعال نیست، مرحلهٔ ۴ بالا را برای نسخهٔ CEP خود بخوانید. فعال‌کردن این گزینه به افزونه‌های بدون امضای دیگر هم اجازهٔ اجرا می‌دهد.
-
-۵. پریمیر را باز کنید و از منوی Window و سپس Extensions گزینهٔ Ava Persian را انتخاب کنید. سکانس را باز کنید و روی Transcribe بزنید. اگر زیرنویس به تایم‌لاین اضافه نشد، از طریق Show files فایل Persian.srt را پیدا کنید و به ابتدای سکانس بکشید.
+اگه زیرنویس روی تایم‌لاین نیومد، روی **Show files** بزن و فایل `Persian.srt` رو بکش اول سکانس.

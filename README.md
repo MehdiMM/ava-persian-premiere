@@ -2,7 +2,7 @@
 
 <h1 align="center">Ava Persian · آوا</h1>
 <p align="center">Offline Persian subtitles for Adobe Premiere Pro on Windows</p>
-<p align="center" dir="rtl">صدای سکانس را در پریمیر به زیرنویس فارسی قابل ویرایش تبدیل کنید. پردازش روی کامپیوتر خودتان انجام می‌شود.</p>
+<p align="center" dir="rtl">با آوا توی خود پریمیر برای ویدیوت زیرنویس فارسی بساز. اینترنت نمی‌خواد و رم کمی هم مصرف می‌کنه.</p>
 
 <p align="center"><a href="https://github.com/MehdiMM/ava-persian-premiere/releases/latest"><strong>Download for Windows x64</strong></a> · <a href="INSTALL.md">Installation / راهنمای نصب</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -11,6 +11,24 @@ Ava uses [Telegram’s TinyASR](https://huggingface.co/TelegramMessenger/TinyASR
 ![Select a video clip in Premiere, click Transcribe in Ava and review the Persian caption track](docs/walkthrough.gif)
 
 *Illustrated walkthrough with one clip. Ava transcribes the full active sequence, including all audible tracks.*
+
+## چطوری زیرنویس بسازم؟
+
+[نسخه‌ی ویندوز رو دانلود کن](https://github.com/MehdiMM/ava-persian-premiere/releases/latest)
+
+پریمیر رو ببند، فایل زیپ ویندوز رو از حالت فشرده دربیار و کل پوشه‌ی `local.ava.persian` رو کپی کن اینجا 👇
+
+```text
+C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
+```
+
+پریمیر رو دوباره باز کن، از منوی **Window → Extensions → Ava Persian** برو توی آوا و سکانست رو باز کن. **Transcribe** رو بزن و پوف! زیرنویس فارسی روی تایم‌لاینته. ✨
+
+آوا صدای کل سکانس رو می‌گیره. اگه صدای یه ترک رو نمی‌خوای، قبلش میوتش کن.
+
+اگه آوا توی منو نبود، ممکنه لازم باشه حالت توسعه‌ی CEP رو فعال کنی. [راهنمای نصب](INSTALL.md)
+
+توی تست یه کلیپ ۱۵ ثانیه‌ای، مصرف رم موتور تشخیص گفتار آوا حدود ۱۱۰ مگابایت بود. رم خود پریمیر جداست.
 
 ## From timeline to subtitles
 

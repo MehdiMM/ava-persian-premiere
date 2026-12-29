@@ -1,7 +1,7 @@
 Ava Persian 1.0.1 for Windows x64
 
 Close Premiere. Copy the complete local.ava.persian folder into
-%APPDATA%\Adobe\CEP\extensions\
+C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\
 Keep engine\recognize.exe, engine\fa.tzf and engine\vad.onnx together.
 This unsigned development panel requires CEP development mode.
 
@@ -13,3 +13,16 @@ Audio stays local. Allow about 700 MB of temporary disk space per hour.
 Show files opens %USERPROFILE%\Videos\Ava Persian. Keep Persian.srt in place.
 If automatic caption import fails, import Persian.srt and drag it to the start of the sequence.
 For licenses and rebuild instructions see local.ava.persian\NOTICE.txt.
+
+با آوا توی خود پریمیر برای ویدیوت زیرنویس فارسی بساز. اینترنت نمی‌خواد و رم کمی هم مصرف می‌کنه.
+
+پریمیر رو ببند، فایل زیپ ویندوز رو از حالت فشرده دربیار و کل پوشه‌ی local.ava.persian رو کپی کن اینجا 👇
+
+C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
+
+
+پریمیر رو دوباره باز کن، از منوی Window → Extensions → Ava Persian برو توی آوا و سکانست رو باز کن. Transcribe رو بزن و پوف! زیرنویس فارسی روی تایم‌لاینته. ✨
+
+آوا صدای کل سکانس رو می‌گیره. اگه صدای یه ترک رو نمی‌خوای، قبلش میوتش کن.
+
+اگه آوا توی منو نبود، ممکنه لازم باشه حالت توسعه‌ی CEP رو فعال کنی.
