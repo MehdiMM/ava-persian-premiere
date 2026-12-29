@@ -12,6 +12,18 @@ Ava uses [Telegram’s TinyASR](https://huggingface.co/TelegramMessenger/TinyASR
 
 *Illustrated walkthrough with one clip. The check mark shows the range Ava will transcribe.*
 
+## Fonts and presets · فونت و استایل
+
+توی تب استایل، یه طرح انتخاب کن و فونتش رو عوض کن. برای دیدن هر سه راهنما، روی **؟** بزن و از منو یکی رو انتخاب کن.
+
+![Choose a preset and preview Persian fonts](local.ava.persian/styles-en.gif)
+
+## Reels and Shorts · جای زیرنویس
+
+توی ویدیوی عمودی، ریلز یا شورتس رو انتخاب کن و با «نمایش راهنما» جای زیرنویس رو چک کن. این خط‌ها توی خروجی نمی‌افتن.
+
+![Switch portrait placement and toggle the preview guides](local.ava.persian/guides-en.gif)
+
 ## چطوری زیرنویس بسازم؟
 
 [نسخه‌ی ویندوز رو دانلود کن](https://github.com/MehdiMM/ava-persian-premiere/releases/latest)

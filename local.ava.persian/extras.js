@@ -5,11 +5,20 @@
     const tr=(...v)=>window.AvaUI.tr(...v);
     const help=el('help'),box=el('helpPanel');
     let pinned=false,closing;
+    const topic=el('topic');
+    function showTutorial(){
+        topic.setAttribute('aria-label',tr('Tutorial','راهنما'));
+        el('tutorial').alt=topic.options[topic.selectedIndex].text;
+        el('tutorial').src=topic.value+tr('-en.gif','-fa.gif');
+        box.querySelector('ol').hidden=topic.value!=='help';
+    }
+    topic.onchange=showTutorial;
+    topic.onfocus=()=>{clearTimeout(closing);pinned=true;};
     function open(value){
         clearTimeout(closing);
         box.hidden=!value;
         help.setAttribute('aria-expanded',String(value));
-        if(value)el('tutorial').src=tr('help-en.gif','help-fa.gif');
+        if(value)showTutorial();
         else pinned=false;
     }
     function later(){if(!pinned)closing=setTimeout(()=>open(false),230);}
@@ -129,7 +138,7 @@
         }
         const temp=document.createElement('canvas');
         if(native)Object.assign(style,{font:'Vazirmatn',color:'#ffffff',bold:true,stroke:4,edge:'#000000',size:6,opacity:0});
-        const img=window.AvaLooks.draw(temp,W,H,'هر کلمه در زمان خودش',style);
+        const img=window.AvaLooks.draw(temp,W,H,'من مست و تو دیوانه',style);
         g.drawImage(temp,0,img.top);
     }
     function wave(info){

@@ -40,7 +40,7 @@
         if(request!==generation)return;
         const canvas=el('sample'),c=canvas.getContext('2d');
         const temp=document.createElement('canvas');
-        draw(temp,640,640,'هر کلمه در زمان خودش',s);
+        draw(temp,640,640,'من مست و تو دیوانه',s);
         c.clearRect(0,0,640,135);
         c.drawImage(temp,0,(135-temp.height)/2);
         extra.vertical();

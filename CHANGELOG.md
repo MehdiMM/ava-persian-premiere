@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.4.2
+
+- Updated Persian sample text and added animated guides for fonts, presets and vertical placement.
+
 ## v1.4.1
 
 - New headphone mascot for Ava, with a looping GitHub icon, updated screenshots and refreshed English and Persian walkthroughs.
