@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+<link rel="stylesheet" href="style.css">
+<title>Ava Persian</title></head>
+<body>
+<header><svg viewBox="0 0 34 32" width="32" height="32" aria-hidden="true"><path d="M3 13v6M10 7v18M17 3v26M24 9v14M31 13v6" stroke="currentColor" fill="none" stroke-width="3.6" stroke-linecap="round"/></svg><h1>Ava</h1><b lang="fa" dir="rtl">فارسی</b></header>
+<div class="row"><span>TinyASR</span><span>On device</span></div>
+<main>
+<div class="row"><strong>Active sequence</strong><span>Full mix</span></div>
+<button id="go">Transcribe</button>
+<progress id="progress" max="100" hidden></progress>
+<p id="status" role="status">Creates an editable Persian caption track and saves a text copy.</p>
+<button id="stop" class="secondary" hidden>Cancel transcription</button>
+<div id="result" hidden><div id="preview" dir="rtl" lang="fa"></div><div class="row"><button id="show" class="secondary">Show files</button><button id="copy" class="secondary">Copy text</button></div></div>
+</main>
+<footer><span id="preset">WAV preset · Auto</span><button id="browse">Choose…</button><input id="pick" type="file" accept=".epr" hidden></footer>
+<script src="panel.js"></script>
+</body></html>

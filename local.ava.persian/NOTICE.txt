@@ -1,0 +1,21 @@
+Ava Persian 1.0 · Apple silicon
+This software is licensed under the GNU General Public License, version 3 or later, without warranty. See Source/tinyasr/LICENSE. The additional permission from TinyASR is in Source/tinyasr/LICENSE-EXCEPTION.md.
+
+TinyASR by dkaraush and contributors
+https://github.com/dkaraush/tinyasr
+Revision 8bdecc4d2bdd3eb53f3c7961372f8b102ea86dd0
+The bundled recognizer is built from the unmodified Rust source. The Persian-only weights in engine/fa.tzf are the uncompressed models/fa.tzf.gz from that revision. The model language is fixed to fa.
+Training attribution from TinyASR includes ESPnet YODAS v3, CC BY 3.0
+https://huggingface.co/datasets/espnet/yodas3
+https://creativecommons.org/licenses/by/3.0/
+
+Silero VAD by the Silero Team, MIT license in Silero-License.txt
+https://github.com/snakers4/silero-vad
+engine/vad.onnx is the uncompressed models/silero_vad.onnx.gz from the same TinyASR revision.
+
+The CEP panel source files are in this directory. The speech worker and TinyASR source are under Source. To rebuild, run bash Source/build.sh from a writable copy of this directory on an Apple silicon Mac with Apple command line tools, Swift 5.9 or newer and Rust Edition 2024 support. No network access required.
+
+Premiere Pro is separate host software. This is an independent integration.
+
+Windows x86_64
+engine\recognize.exe is built from Source\recognize-win (GPL-3.0-or-later) and the unmodified TinyASR source. It reads WAV audio. To build it, run Source\build.ps1 on Windows with Rust 1.85 or newer (MSVC toolchain) and the Visual Studio C++ Build Tools. The first build downloads unicode-segmentation (MIT or Apache-2.0) from crates.io.

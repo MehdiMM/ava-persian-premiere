@@ -1,0 +1,9 @@
+**/target/
+*.exe
+local.ava.persian/engine/recognize
+*.prproj
+*.mp4
+*.wav
+*.zip
+.DS_Store
+Thumbs.db
