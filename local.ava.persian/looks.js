@@ -11,7 +11,9 @@
     // horizontal and vertical centre for every typeface and every preset.
     function draw(canvas,w,h,text,s) {
         const c=canvas.getContext('2d',{willReadFrequently:true});
-        let px=Math.max(8,Math.round(Math.min(w,h)*s.size/100)),lines,step;
+        // Match the visible letter height of the smaller display faces.
+        const optical=s.font==='Jomhuria'?1.65:s.font==='Lalezar'?1.17:1;
+        let px=Math.max(8,Math.round(Math.min(w,h)*s.size/100*optical)),lines,step;
         function configure(){
             c.direction='rtl';
             c.textAlign='center';
@@ -26,7 +28,7 @@
                 else line=next;
             }
             lines.push(line);
-            step=px*1.52;
+            step=px*1.52/optical;
             if(px<=8 || (lines.length*step<=h*.34 && lines.every(t=>c.measureText(t).width<=w*.85)))break;
             px=Math.max(8,Math.floor(px*.9));
         }
@@ -38,14 +40,14 @@
         const span=(lines.length-1)*step, y=mid+(rise-fall-span)/2;
         if(s.opacity>0){
             c.globalAlpha=s.opacity/100;c.fillStyle=s.box;
-            const width=Math.min(w,Math.ceil(Math.max(...metrics.map(m=>m.width))+px*.98));
-            const height=Math.ceil(rise+fall+span+px*.68);
+            const width=Math.min(w,Math.ceil(Math.max(...metrics.map(m=>m.width))+px*.98/optical));
+            const height=Math.ceil(rise+fall+span+px*.68/optical);
             const left=(w-width)/2,top=mid-height/2;
             if(c.roundRect){c.beginPath();c.roundRect(left,top,width,height,px*.23);c.fill();}
             else c.fillRect(left,top,width,height);
             c.globalAlpha=1;
         }
-        c.lineJoin='round';c.lineWidth=px*s.stroke/50;c.strokeStyle=s.edge;c.fillStyle=s.color;
+        c.lineJoin='round';c.lineWidth=px*s.stroke/(50*optical);c.strokeStyle=s.edge;c.fillStyle=s.color;
         lines.forEach((t,i)=>{
             const m=metrics[i], x=(w+m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2;
             const base=y+step*i;

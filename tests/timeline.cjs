@@ -50,7 +50,7 @@ console.log('Scope, timing, sentence boundaries, all group sizes and range mergi
 async function integration(){
  const els={},storage={avaWav:process.argv[2]},tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'ava-test-'));
  const ctx=vm.createContext({setInterval(){},setTimeout,window:{
- AvaUI:{keys:[],tr:(en)=>en,values:()=>({font:'Tahoma'})},
+ AvaUI:{isSrt:()=>false,ready:async()=>{},keys:[],tr:(en)=>en,values:()=>({font:'Tahoma'})},
  AvaLooks:{draw:()=>({data:Buffer.alloc(360*30*4,255),top:480})},
  cep_node:{process,require:m=>m==='os'?{homedir:()=>tmp,tmpdir:()=>tmp}:require(m)},__adobe_cep__:{evalScript:(s,cb)=>cb(vm.runInContext(s,host))}},location:{href:url.pathToFileURL(path.join(root,'index.html')).href},document:{createElement:()=>({}),getElementById:id=>els[id]??={value:({mode:'sentence',font:'',count:'5'})[id],style:{},removeAttribute(){},setAttribute(){}}},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}});
  run('panel.js',ctx);
@@ -90,6 +90,37 @@ async function integration(){
  await els.apply.onclick();assert.match(els.status.textContent,/shared/);
  assert.equal(current,video.clips[0].projectItem);
  assert.equal(relinks,2);
+ app.project.sequences.numSequences=1;
+ ctx.window.AvaUI.isSrt=()=>true;
+ let native=0;
+ seq.createCaptionTrack=()=>false;
+ await els.reuse.onclick();
+ assert.equal(video.clips[0].disabled,false,'overlay restored on failure');
+ assert.match(els.status.textContent,/SRT saved/);
+ seq.createCaptionTrack=(item,time)=>{
+    assert.equal(time,0);
+    const file=item.getMediaPath();
+    assert.match(file,/Persian[.]srt$/);
+    assert.match(fs.readFileSync(file,'utf8'),/ --> /);
+    assert(!fs.readdirSync(path.dirname(file)).some(f=>f.endsWith('.mov')));
+    native++;
+    return true;
+ };
+ await els.reuse.onclick();
+ assert.equal(native,1,els.status.textContent);assert.equal(video.clips[0].disabled,true);
+ await els.apply.onclick();assert.equal(relinks,2);
+ ctx.window.AvaUI.isSrt=()=>false;
+ await els.apply.onclick();
+ assert.equal(video.clips[0].disabled,false);assert.equal(relinks,3);
+ ctx.window.AvaUI.isSrt=()=>true;
+ video.clips[0]={projectItem:{getMediaPath:()=> 'other.mov'}};
+ selected=[clip(1,4),clip(10,14)];
+ await els.go.onclick();
+ assert.equal(native,2,els.status.textContent);assert.equal(exportsMade,2);
+ assert.equal(video.clips[0].projectItem.getMediaPath(),'other.mov');
+ ctx.window.confirm=()=>false;
+ await els.reuse.onclick();assert.equal(native,2);
+ console.log('SRT only, overlay rollback, mode switching, cancellation and occupied track passed.');
  assert(!els.preview);
  console.log('Real engine + simulated host passed:',dir);
 }

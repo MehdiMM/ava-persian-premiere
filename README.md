@@ -8,7 +8,7 @@
 
 Ava uses [Telegram’s TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) to transcribe Persian speech from your active sequence. The release includes the model and Windows engine. No account, API key or internet connection is required for transcription.
 
-![Select a video clip in Premiere, click Transcribe in Ava and review the Persian subtitle clip](docs/walkthrough.gif)
+![Select a video clip in Premiere, click Transcribe in Ava and review the Persian caption track](docs/walkthrough.gif)
 
 *Illustrated walkthrough with one clip. The check mark shows the range Ava will transcribe.*
 
@@ -22,7 +22,12 @@ Ava uses [Telegram’s TinyASR](https://huggingface.co/TelegramMessenger/TinyASR
 C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 ```
 
-قبل از اولین اجرا، بالای ویدیوت یه ترک ویدیویی خالی و بدون قفل بذار. اگه از نسخه‌ی قبلی زیرنویس داری، اول زیرنویس‌های قدیمی آوا رو از تایم‌لاین بردار. بعدش برای استفاده از همون زمان‌بندی، «استفاده از زمان‌بندی قبلی» رو بزن و فایل Words.json همون سکانس رو انتخاب کن.
+بالای پنل انتخاب کن چه خروجی‌ای می‌خوای.
+
+- **زیرنویس SRT** یه ترک زیرنویس می‌سازه که متن، زمان‌بندی و فونتش رو توی خود پریمیر تغییر می‌دی. ترک ویدیویی خالی لازم نداری.
+- **ویدیوی استایل‌دار** برای ریلز و تنظیم ظاهر زیرنویس توی آواست. برای اولین اجرا بالای ویدیوت یه ترک ویدیویی خالی و بدون قفل بذار.
+
+توی حالت استایل‌دار، فونت‌های Noto Sans Arabic، وزیرمتن، لاله‌زار و جمهوری همراه آوا هستن و نصب جدا نمی‌خوان. اگه زمان‌بندی رو از قبل داری، گزینه‌ی «استفاده از زمان‌بندی قبلی» رو بزن و فایل Words.json همون سکانس رو انتخاب کن. قبل از ساخت خروجی جدید، ترک زیرنویس قبلی رو مخفی کن تا دو تا زیرنویس روی هم نیفته.
 
 پریمیر رو دوباره باز کن، از منوی **Window → Extensions → Ava Persian** برو توی آوا و سکانست رو باز کن. **Transcribe** رو بزن و پوف! زیرنویس فارسی روی تایم‌لاینته. ✨
 
@@ -36,9 +41,9 @@ C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 
 برای زیرنویس ریلز، **Build word by word** رو انتخاب کن. با اسلایدر مشخص کن چند کلمه کنار هم بمونن. مثلاً اگه بذاری روی ۵، هر کلمه که گفته می‌شه به قبلی‌ها اضافه می‌شه و بعد از پنج کلمه گروه بعدی شروع می‌شه. اگه می‌خوای جمله یه‌جا بیاد، **Full sentence** رو بزن.
 
-با دکمه‌ی **FA** بالای پنل، منوها فارسی می‌شن. توی تب **استایل** روی کلاسیک، پاپ، نعنایی یا نئون بزن تا همه‌ی زیرنویس‌ها یک‌جا عوض بشن. برای تغییر بیشتر، فونت، اندازه، رنگ متن، دورخط، پس‌زمینه و سایه رو تنظیم کن و «اعمال روی همه‌ی زیرنویس‌ها» رو بزن. جای متن وسط تصویر، نزدیک پایین کادر، ثابت می‌مونه.
+با دکمه‌ی **FA** بالای پنل، منوها فارسی می‌شن. توی حالت ویدیوی استایل‌دار، از تب **استایل** روی کلاسیک، پاپ، نعنایی یا نئون بزن تا همه‌ی زیرنویس‌ها یک‌جا عوض بشن. برای تغییر بیشتر، فونت، اندازه، رنگ متن، دورخط، پس‌زمینه و سایه رو تنظیم کن و «اعمال روی همه‌ی زیرنویس‌ها» رو بزن. جای متن وسط تصویر، نزدیک پایین کادر، ثابت می‌مونه.
 
-آوا یه کلیپ ویدیویی شفاف می‌سازه و هر بار همون کلیپ رو به‌روز می‌کنه. برای ویرایش متن، فایل **Persian.srt** رو جدا ذخیره می‌کنه. فایل MOV و فایل زمان‌بندی کنارش رو نگه دار.
+توی حالت استایل‌دار، فایل MOV و فایل زمان‌بندی کنارش رو نگه دار. توی هر دو حالت یه نسخه‌ی SRT هم ذخیره می‌شه.
 
 اگه آوا توی منو نبود، ممکنه لازم باشه حالت توسعه‌ی CEP رو فعال کنی. [راهنمای نصب](INSTALL.md)
 
@@ -46,24 +51,31 @@ C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 
 ## From timeline to subtitles
 
-Leave one empty, unlocked video track above your footage for the first run. If upgrading, remove the old Ava native captions from the timeline once. Choose **Use saved timings** and select that sequence’s original **Words.json** to skip transcription. Ava cannot automatically identify or delete older native captions.
+Choose one output at the top of the panel. Ava remembers your choice.
+
+- **SRT captions** adds a native Premiere caption track. Edit text, timing and typography in Premiere. No empty video track is required.
+- **Styled overlay** renders one transparent video clip with Ava’s fonts and Reel presets. Leave an empty, unlocked video track above your footage on the first run.
+
+Use **Use saved timings** with the sequence’s Words.json to skip recognition. When switching to SRT, Ava asks before disabling its visible overlay. Hide any previous native caption track before creating another output. Premiere controls native tracks and Ava cannot remove them automatically.
 
 1. Download the **Ava-Persian-Windows** ZIP from [Releases](https://github.com/MehdiMM/ava-persian-premiere/releases/latest). GitHub’s source archives omit the executable.
 2. [Install the unsigned CEP panel](INSTALL.md) and open **Window → Extensions → Ava Persian**.
 3. Check the automatic range indicator. **Selection** overrides **In / Out**, including clips outside the marks. Linked or overlapping clips count once. Gaps between separate selections stay empty. Clear the selection to use In / Out, or clear both to use the full sequence.
 4. Choose **Full sentence** or **Build word by word**. In build mode each word appears as spoken and stays until the next group. The slider sets a maximum of 3–10 words, initially 5. Sentence endings and pauses can start a new group sooner.
-5. Mute unwanted tracks and click **Transcribe**. Premiere exports a temporary full mix without changing marks. The recognizer reads only the displayed time ranges. All audible tracks within those times are included. Keep the sequence unchanged until the clip appears.
-6. Switch languages with **EN / FA**. Use **Style** to adjust the entire subtitle clip, even after reopening the panel.
+5. Mute unwanted tracks and click **Transcribe**. Premiere exports a temporary full mix without changing marks. The recognizer reads only the displayed time ranges. All audible tracks within those times are included. Keep the sequence unchanged until the subtitles appear.
+6. Switch languages with **EN / FA**. In overlay mode, use **Style** to adjust the entire subtitle clip, even after reopening the panel.
 
 ## Reel styles
 
 ![Four Persian subtitle styles, Classic and Pop above Mint and Neon](docs/presets.png)
 
-Ava renders one transparent QuickTime clip aligned to the sequence. **Style** updates that clip in place, keeping the text horizontally centered at 78% of frame height. Click **Classic**, **Pop**, **Mint** or **Neon** to restyle all captions. Customize font, size, text and outline colors, stroke width, box color and opacity, bold and shadow, then click **Apply to all captions**. A preset chosen before transcription becomes the starting style.
+In Styled overlay mode, Ava renders one transparent QuickTime clip aligned to the sequence. **Style** updates that clip in place, keeping the text horizontally centered at 78% of frame height. Click **Classic**, **Pop**, **Mint** or **Neon** to restyle all captions. Customize font, size, text and outline colors, stroke width, box color and opacity, bold and shadow, then click **Apply to all captions**. A preset chosen before transcription becomes the starting style.
 
-The overlay is a video clip. To edit text with Premiere’s native caption tools, use **Persian.srt** separately and disable the overlay to avoid duplicates. Keep the MOV and its matching MOV.json together. Each update writes a new media file and relinks the same timeline clip. Do not delete media referenced by saved projects.
+Keep the MOV and its matching MOV.json together. Each update writes a new media file and relinks the same timeline clip. Do not delete media referenced by saved projects.
 
-The font menu uses IRANSans, IRANYekan, B Yekan and Tahoma. Fonts are not bundled. Missing fonts fall back to Tahoma. New transcriptions replace timings in the selected ranges and preserve the rest. If the sequence dimensions or duration change, rebuild the overlay. Keep it untrimmed at the sequence start.
+Styled overlays include **Noto Sans Arabic**, **Vazirmatn**, **Lalezar** and **Jomhuria** offline. Each [font folder](local.ava.persian/fonts) contains its own SIL Open Font License. These files are loaded inside Ava. If you also want the fonts in Premiere’s native SRT controls, install the TTF files in Windows and restart Premiere.
+
+IRANSans, IRANYekan, B Yekan and Tahoma remain available as local fonts. In overlay mode, new transcriptions replace timings in the selected ranges and preserve the rest. If the sequence dimensions or duration change, rebuild the overlay. Keep it untrimmed at the sequence start.
 
 Each run creates a dated folder under `%USERPROFILE%\Videos\Ava Persian`.
 
@@ -89,7 +101,7 @@ Each run creates a dated folder under `%USERPROFILE%\Videos\Ava Persian`.
 
 ## Compatibility
 
-Windows x64 and a CEP-enabled Premiere Pro installation are required. The panel targets Premiere Pro 22 and later. The Windows engine was tested on Persian audio and the panel workflow was tested with a simulated host. Live MOV import and relinking still need confirmation in Premiere. If import fails, use **Persian.srt** at the sequence start.
+Windows x64 and a CEP-enabled Premiere Pro installation are required. The panel targets Premiere Pro 22 and later. The Windows engine was tested on Persian audio and the panel workflow was tested with a simulated host. Live caption creation, MOV import and relinking still need confirmation in Premiere. If import fails, use **Persian.srt** at the sequence start.
 
 ## Speech recognition and credits
 

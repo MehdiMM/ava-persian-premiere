@@ -12,6 +12,8 @@
     const el = id => document.getElementById(id);
     let task, folder, cancel = false;
     const messages={
+        "SRT saved. Import Persian.srt manually.":"فایل ذخیره شد. Persian.srt رو خودت توی پریمیر وارد کن.",
+        "Disable the Ava overlay before adding captions.":"قبل از ساخت زیرنویس، کلیپ ویدیویی آوا رو غیرفعال کن.",
         "Relink the existing Ava MOV first.":"اول فایل ویدیوی قبلی آوا رو دوباره به پریمیر وصل کن.",
         "Open a sequence in Premiere first.":"اول یه سکانس توی پریمیر باز کن.",
         "The sequence changed. Use the saved SRT to add captions manually.":"سکانس عوض شده. دوباره امتحان کن.",
@@ -147,11 +149,11 @@
             if(!busy && (!shown||shown.raw!==info.raw||shown.id!==info.id)){
                 const switched=!shown || shown.id!==info.id;
                 display(info);
-                if(switched){
+                if(switched && !ui.isSrt()){
                     el('show').hidden=true;
                     try{
                         const previous=(await host('overlay',info.id)).replace(/\r/g,'').split('\n')[4];
-                        if(!busy && shown===info && previous && fs.existsSync(previous+'.json')){
+                        if(!busy && !ui.isSrt() && shown===info && previous && fs.existsSync(previous+'.json')){
                             const saved=JSON.parse(fs.readFileSync(previous+'.json','utf8'));
                             if(saved.ava===120 && saved.style && !el('speech').hidden){
                                 ui.load(saved.style);
@@ -170,18 +172,30 @@
         } finally {polling=false;}
     }
     ui.onLanguage=()=>{showPreset();if(shown)display(shown);else poll();if(!busy)status('');};
+    ui.onOutput=()=>{shown=null;el('show').hidden=true;poll();};
     poll();
     setInterval(poll,700);
     const movie=node(path.join(root,'movie.js'));
     function lock(value) {
         busy=value;
-        for(const key of ['go','browse','mode','count','reuse','apply','look0','look1','look2','look3',...ui.keys])el(key).disabled=value;
+        for(const key of ['srt','styled','go','browse','mode','count','reuse','apply','look0','look1','look2','look3',...ui.keys])el(key).disabled=value;
         el('progress').hidden=!value;
         el('stop').hidden=true;
         if(value)el('progress').removeAttribute('value');
     }
+    function captionKey(id){return 'ava-srt-'+id.split(/%7C/i).slice(0,-1).join('|');}
+    async function outputJob(id) {
+        if(!ui.isSrt())return state(id);
+        const [duration,frame,overlay]=(await host('srtInfo',id)).replace(/\r/g,'').split('\n');
+        if(overlay && !window.confirm(tr('Disable the visible Ava overlay and add an editable caption track?',
+            'کلیپ استایل‌دار آوا غیرفعال بشه و یه ترک زیرنویس قابل ویرایش بسازم؟')))throw Error('Cancelled.');
+        if(localStorage.getItem(captionKey(id)) && !window.confirm(tr(
+            'This creates a new native caption track. Hide or remove earlier captions to avoid duplicates. Continue?',
+            'یه ترک زیرنویس جدید ساخته می‌شه. برای جلوگیری از تکرار، زیرنویس قبلی رو مخفی کن یا بردار. ادامه بدم؟')))throw Error('Cancelled.');
+        return {id,native:true,overlay,geo:{duration:+duration,frame:+frame},parts:[]};
+    }
     async function state(id){
-        const [width,height,duration,frame,previous]=(await host('overlay',id)).replace(/\r/g,'').split('\n');
+        const [width,height,duration,frame,previous,visibility]=(await host('overlay',id)).replace(/\r/g,'').split('\n');
         const geo={width:+width,height:+height,duration:+duration,frame:+frame};
         let parts=[];
         if(previous){
@@ -193,14 +207,17 @@
                 throw Error(tr('Sequence settings or duration changed. Remove the Ava overlay before rebuilding.','ابعاد یا طول سکانس تغییر کرده. اول کلیپ آوا رو بردار و دوباره زیرنویس بساز.'));
             parts=saved.parts;
         }
-        return {id,previous,geo,parts};
+        return {id,previous,geo,parts,activate:visibility==='off'};
     }
     async function render(job) {
         const {id,previous,geo,parts}=job;
+        if(!job.native && (job.activate || localStorage.getItem(captionKey(id))) &&
+            !window.confirm(tr('Hide or remove the native captions first to avoid duplicates. Show the styled overlay now?',
+                'برای جلوگیری از تکرار، اول ترک زیرنویس رو مخفی کن یا بردار. ویدیوی استایل‌دار نمایش داده بشه؟')))throw Error('Cancelled.');
         const limit=el('mode').value==='build'?Number(el('count').value):0;
         const cues=fmt.captions(parts,geo.frame,limit);
         if(!cues.length)throw Error(tr('No speech detected in this range.','توی این بازه گفتاری پیدا نشد.'));
-        const style=ui.values(), canvas=document.createElement('canvas');
+
         const parent=path.join(os.homedir(),isWin?'Videos':'Movies','Ava Persian');
         const dest=path.join(parent,'Premiere '+new Date().toISOString().replace(/[:.]/g,'-'));
         fs.mkdirSync(dest,{recursive:true});
@@ -208,9 +225,18 @@
         fs.writeFileSync(path.join(dest,'Words.json'),JSON.stringify(parts.flatMap(p=>p.words)));
         fs.writeFileSync(path.join(dest,'Transcript.txt'),fmt.captions(parts,geo.frame,0).map(c=>c.text).join('\n'));
         fs.writeFileSync(path.join(dest,'Persian.srt'),fmt.srt(cues),'utf8');
-        fs.writeFileSync(file+'.json',JSON.stringify({ava:120,geo,parts,style,limit}));
         folder=dest;
         el('show').hidden=false;
+        if(job.native){
+            status(tr('Importing SRT…','در حال وارد کردن زیرنویس…'));
+            await host('captions',id,path.join(dest,'Persian.srt'),job.overlay);
+            localStorage.setItem(captionKey(id),'1');
+            status(tr('Editable SRT captions added.','زیرنویس قابل ویرایش به تایم‌لاین اضافه شد.'));
+            return;
+        }
+        const style=ui.values(), canvas=document.createElement('canvas');
+        try {await ui.ready(style);}catch(_){throw Error(tr('Restore the fonts folder for ','پوشه‌ی فونت‌ها رو دوباره کپی کن: ')+style.font);}
+        fs.writeFileSync(file+'.json',JSON.stringify({ava:120,geo,parts,style,limit}));
         el('stop').hidden=false;
         const drawing=tr('Rendering subtitles…','دارم زیرنویس رو می‌سازم…');
         status(drawing);
@@ -221,11 +247,12 @@
         });
         if(cancel)throw Error('Cancelled.');
         el('stop').hidden=true;
-        await host('place',id,previous,file);
+        await host('place',id,previous,file,!!job.activate);
+        localStorage.setItem(captionKey(id),'');
         status(previous?tr('Updated the same subtitle clip.','همون کلیپ زیرنویس به‌روز شد.'):tr('Centered subtitles added.','زیرنویس وسط‌چین اضافه شد.'));
     }
     ui.onApply=el('apply').onclick=async()=>{
-        if(busy)return;
+        if(busy||ui.isSrt())return;
         cancel=false;lock(true);
         try {
             const info=parse(await host('info'));
@@ -242,7 +269,7 @@
         cancel=false;lock(true);
         try{
             const info=parse(await host('info'));
-            const job=await state(info.id);
+            const job=await outputJob(info.id);
             if(job.previous)throw Error(tr('Use Style to update the existing Ava clip.','برای تغییر کلیپ فعلی آوا از تب استایل استفاده کن.'));
             const pick=window.cep.fs.showOpenDialog(false,false,tr('Select Ava Words.json','فایل Words.json آوا رو انتخاب کن'),
                 path.join(os.homedir(),'Videos','Ava Persian'),['json']);
@@ -252,7 +279,7 @@
                 Number.isFinite(w.start)&&Number.isFinite(w.end)&&w.start>=0&&w.end>=w.start&&w.end<=job.geo.duration+job.geo.frame&&
                 (!i||w.start>=words[i-1].start)))
                 throw Error(tr('Check the Words.json file and sequence length.','فایل Words.json و طول سکانس رو بررسی کن.'));
-            const confirmed=window.confirm(tr('Remove old native Ava captions first. Add one overlay using these sequence timings?',
+            const confirmed=job.native||window.confirm(tr('Remove old native Ava captions first. Add one overlay using these sequence timings?',
                 'اول زیرنویس‌های قدیمی آوا رو بردار. با این زمان‌بندی یه کلیپ زیرنویس بسازم؟'));
             if(!confirmed)return;
             job.parts=[{start:0,end:job.geo.duration,words}];
@@ -269,7 +296,7 @@
             const info=parse(await host('info'));
             display(info);
             const {id,app,ranges,raw}=info;
-            const job=await state(id);
+            const job=await outputJob(id);
             for (const required of [engine,path.join(root,'engine','fa.tzf'),path.join(root,'engine','vad.onnx')])
                 if(!fs.existsSync(required))throw Error(tr('Missing file: ','فایل پیدا نشد: ')+required);
             const candidates=presets(app);

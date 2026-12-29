@@ -72,6 +72,22 @@ var AvaPersianHost = (function () {
             }
         }
     }
+    function visibleOverlay(seq) {
+        var i,j,t,c,found=null;
+        for (i=0;i<seq.videoTracks.numTracks;i++) {
+            t=seq.videoTracks[i];
+            if (t.isMuted()) continue;
+            for (j=0;j<t.clips.numItems;j++) {
+                c=t.clips[j];
+                if (!c.disabled && isAva(mediaPath(c.projectItem))) {
+                    if(found)throw Error("Multiple Ava overlays. Keep only one.");
+                    if(locked(t))throw Error("Unlock the Ava video track.");
+                    found=c;
+                }
+            }
+        }
+        return found;
+    }
     function scope(seq) {
         var items = seq.getSelection(), spans = [], i, clip, a, b;
         var end = Number(seq.end) / 254016000000;
@@ -123,22 +139,52 @@ var AvaPersianHost = (function () {
             if (ok === false || !(new File(wav)).exists) throw Error("Premiere could not export audio. Check the sequence and WAV preset.");
             return epr;
         },
+        srtInfo: function(id) {
+            var seq=check(id), clip=visibleOverlay(seq);
+            return [Number(seq.end)/254016000000,Number(seq.timebase)/254016000000,
+                clip ? mediaPath(clip.projectItem) : ""].join("\n");
+        },
+        captions: function(id,path,expected) {
+            var seq=check(id), bin=app.project.rootItem, before=bin.children.numItems, i,item,clip;
+            if(!app.project.importFiles([path],true,bin,false))throw Error("SRT saved. Import Persian.srt manually.");
+            for(i=0;i<15 && !item;i++){
+                item=itemFor(bin,path,before);
+                if(!item)$.sleep(100);
+            }
+            if(!item)throw Error("SRT saved. Import Persian.srt manually.");
+            seq=check(id);
+            clip=visibleOverlay(seq);
+            if(!sameFile(expected,clip?mediaPath(clip.projectItem):""))throw Error("Timeline changed. Try again.");
+            try {
+                if(clip){
+                    clip.disabled=true;
+                    if(!clip.disabled)throw Error("Disable the Ava overlay before adding captions.");
+                }
+                if(!seq.createCaptionTrack(item,0))throw Error("SRT saved. Import Persian.srt manually.");
+            } catch(e) {
+                if(clip)clip.disabled=false;
+                throw e;
+            }
+            return "added";
+        },
         overlay: function(id) {
             var seq=check(id), state=locate(seq), settings=seq.getSettings();
             return [settings.videoFrameWidth,settings.videoFrameHeight,Number(seq.end)/254016000000,
-                Number(seq.timebase)/254016000000,state.path].join("\n");
+                Number(seq.timebase)/254016000000,state.path,state.clip && state.clip.disabled ? "off":"on"].join("\n");
         },
-        place: function(id,previous,file) {
+        place: function(id,previous,file,activate) {
             var seq=check(id), state=locate(seq), bin=app.project.rootItem, item, i, before=bin.children.numItems;
             if (!sameFile(previous,state.path) || !isAva(file) || !(new File(file)).exists)
                 throw Error("Timeline changed. Try again.");
             if (state.item) {
                 item=state.item;
                 ensurePrivate(item);
+                if(state.clip.disabled && !activate)throw Error("Timeline changed. Try again.");
                 if(!item.canChangeMediaPath()) throw Error("Premiere cannot relink this clip.");
                 item.changeMediaPath(file);
                 if(!sameFile(mediaPath(item),file)) throw Error("Premiere could not update the clip.");
                 try { item.refreshMedia(); } catch (_) {}
+                if(activate)state.clip.disabled=false;
                 return "updated";
             }
             if (!app.project.importFiles([file],true,bin,false)) throw Error("Premiere could not import the MOV.");

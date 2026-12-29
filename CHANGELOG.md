@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.3.0
+
+- Choose editable SRT captions or a styled overlay for transcription and saved timing imports.
+- SRT mode skips video rendering and uses Premiere’s native caption tools.
+- Added Noto Sans Arabic, Vazirmatn, Lalezar and Jomhuria with their licenses for offline use.
+- Added English and Persian output controls and a confirmation before disabling a visible Ava overlay.
+
 ## v1.2.0
 
 - Replaced repeated caption imports with one transparent video clip. Style changes relink that clip and preserve its center anchor.

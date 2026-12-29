@@ -14,11 +14,24 @@
         }
         return s;
     }
-    function preview(){
+    const bundled=['Noto Sans Arabic','Vazirmatn','Lalezar','Jomhuria'];
+    async function ready(s){
+        if(!bundled.includes(s.font))return;
+        const faces=await document.fonts.load((s.bold?'700 ':'400 ')+'32px "'+s.font+'"','پژوهش');
+        if(!faces.length)throw Error(s.font);
+    }
+    let generation=0;
+    async function preview(){
         const s=values();
         localStorage.setItem('ava-look',JSON.stringify(s));
         for(const k of ['opacity','size','stroke'])el(k+'Out').textContent=s[k]+(k==='opacity'?'%':'');
         presets.forEach((v,i)=>el('look'+i).setAttribute('aria-pressed',String(keys.every(k=>v[k]===s[k]))));
+        const request=++generation;
+        try {await ready(s);} catch(_){
+            if(request===generation)el('status').textContent=tr('Font unavailable. Restore the fonts folder.','پوشه‌ی فونت‌ها رو دوباره کپی کن.');
+            return;
+        }
+        if(request!==generation)return;
         const canvas=el('sample'),c=canvas.getContext('2d');
         const temp=document.createElement('canvas');
         draw(temp,640,640,'هر کلمه در زمان خودش',s);
@@ -47,7 +60,23 @@
         presets.forEach((s,i)=>el('look'+i).textContent=tr(s.name,s.fa));
         if(window.AvaUI.onLanguage)window.AvaUI.onLanguage();
     }
-    window.AvaUI={values,tr,keys,load};
+    let output=localStorage.getItem('ava-output') || (localStorage.getItem('ava-look')?'styled':'srt');
+    window.AvaUI={values,tr,keys,load,ready,isSrt:()=>output==='srt'};
+    function choose(kind){
+        output=kind;
+        localStorage.setItem('ava-output',kind);
+        const native=kind==='srt';
+        el('srt').setAttribute('aria-pressed',String(native));
+        el('styled').setAttribute('aria-pressed',String(!native));
+        el('tabs').hidden=el('overlayNote').hidden=native;
+        el('srtNote').hidden=!native;
+        tab(false);
+        el('status').textContent='';
+        if(window.AvaUI.onOutput)window.AvaUI.onOutput();
+    }
+    el('srt').onclick=()=>choose('srt');
+    el('styled').onclick=()=>choose('styled');
+    choose(output);
     el('en').onclick=()=>language(false);
     el('fa').onclick=()=>language(true);
     function tab(style) {

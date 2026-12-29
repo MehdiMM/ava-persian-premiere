@@ -1,4 +1,4 @@
-Ava Persian 1.2.0 · Windows x64
+Ava Persian 1.3.0 · Windows x64
 This software is licensed under the GNU General Public License, version 3 or later, without warranty. See Source/tinyasr/LICENSE. The additional permission from TinyASR is in Source/tinyasr/LICENSE-EXCEPTION.md.
 
 TinyASR by dkaraush and contributors
@@ -19,3 +19,9 @@ Premiere Pro is separate host software. This is an independent integration.
 
 Windows x86_64
 engine\recognize.exe is built from Source\recognize-win (GPL-3.0-or-later) and the unmodified TinyASR source. It reads WAV audio. This build used Rust 1.92.0 x86_64-pc-windows-gnu with cargo build --release --locked from Source\recognize-win. See Unicode-License.txt. For an MSVC build, run Source\build.ps1 on Windows with Rust 1.85 or newer (MSVC toolchain) and the Visual Studio C++ Build Tools. The first build downloads unicode-segmentation (MIT or Apache-2.0) from crates.io.
+
+Included fonts (unmodified, SIL Open Font License 1.1)
+Noto Sans Arabic, Vazirmatn, Lalezar and Jomhuria are included for offline overlay rendering.
+Each family has its own copyright and OFL.txt in fonts/<family>/.
+Source: https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl
+Variable font files use shorter filenames. No fonts are installed system-wide.
