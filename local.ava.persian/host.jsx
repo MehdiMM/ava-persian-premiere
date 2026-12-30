@@ -49,9 +49,15 @@ var AvaPersianHost = (function () {
                     if (clip.projectItem && isAva("/"+clip.projectItem.name)) throw Error("Relink the existing Ava MOV first.");
                     continue;
                 }
-                if (found) throw Error("Multiple Ava overlays. Keep only one.");
+                if (found) {
+                    if (found.index!==i || found.item.nodeId!==clip.projectItem.nodeId ||
+                        found.clips[found.clips.length-1].end.seconds>clip.start.seconds)
+                        throw Error("Multiple Ava overlays. Keep only one.");
+                    found.clips.push(clip);
+                    continue;
+                }
                 if (locked(track)) throw Error("Unlock the Ava video track.");
-                found={item:clip.projectItem,path:file,track:track,clip:clip};
+                found={item:clip.projectItem,path:file,track:track,index:i,clip:clip,clips:[clip]};
             }
         }
         if(found) return found;
@@ -59,14 +65,14 @@ var AvaPersianHost = (function () {
         return {track:tracks[empty],path:""};
     }
     function sameFile(a,b) { return String(a).replace(/\\/g,"/").toLowerCase()===String(b).replace(/\\/g,"/").toLowerCase(); }
-    function ensurePrivate(item) {
+    function ensurePrivate(item,count) {
         var list=app.project.sequences, refs=0, i,j,k,t,other;
         for(i=0;i<list.numSequences;i++) {
             for(j=0;j<list[i].videoTracks.numTracks;j++) {
                 t=list[i].videoTracks[j];
                 for(k=0;k<t.clips.numItems;k++) {
                     other=t.clips[k].projectItem;
-                    if(other && other.nodeId===item.nodeId && ++refs>1)
+                    if(other && other.nodeId===item.nodeId && ++refs>count)
                         throw Error("This Ava clip is shared by multiple timelines. Make it independent first.");
                 }
             }
@@ -80,13 +86,41 @@ var AvaPersianHost = (function () {
             for (j=0;j<t.clips.numItems;j++) {
                 c=t.clips[j];
                 if (!c.disabled && isAva(mediaPath(c.projectItem))) {
-                    if(found)throw Error("Multiple Ava overlays. Keep only one.");
+                    if(found && (found.index!==i || found.projectItem.nodeId!==c.projectItem.nodeId))
+                        throw Error("Multiple Ava overlays. Keep only one.");
                     if(locked(t))throw Error("Unlock the Ava video track.");
-                    found=c;
+                    if(!found)found={index:i,projectItem:c.projectItem,clips:[]};
+                    found.clips.push(c);
                 }
             }
         }
         return found;
+    }
+    // Each cue uses the same range in the rendered movie and on the timeline.
+    function insertCuts(track,item,cuts,step) {
+        var i,a,b,c;
+        try {
+            for(i=0;i<cuts.length;i++){
+                a=String(cuts[i][0]*step);
+                b=String(cuts[i][1]*step);
+                item.setOutPoint(b,4);
+                item.setInPoint(a,4);
+                track.overwriteClip(item,a);
+                c=track.clips[i];
+                if(track.clips.numItems!==i+1 || !c || c.start.ticks!=a || c.end.ticks!=b || c.inPoint.ticks!=a)
+                    throw Error("Premiere could not place the subtitle at its SRT timing.");
+            }
+        } finally {
+            item.clearInPoint();
+            item.clearOutPoint();
+        }
+    }
+    function clearCuts(track,item) {
+        for(var i=track.clips.numItems-1;i>=0;i--){
+            var c=track.clips[i];
+            if(c.projectItem.nodeId===item.nodeId)c.remove(false,false);
+        }
+        if(track.clips.numItems)throw Error("Use a dedicated Ava track to change subtitle timing.");
     }
     function scope(seq) {
         var items = seq.getSelection(), spans = [], i, clip, a, b;
@@ -158,13 +192,13 @@ var AvaPersianHost = (function () {
             clip=visibleOverlay(seq);
             if(!sameFile(expected,clip?mediaPath(clip.projectItem):""))throw Error("Timeline changed. Try again.");
             try {
-                if(clip){
-                    clip.disabled=true;
-                    if(!clip.disabled)throw Error("Disable the Ava overlay before adding captions.");
+                for(i=0;clip && i<clip.clips.length;i++){
+                    clip.clips[i].disabled=true;
+                    if(!clip.clips[i].disabled)throw Error("Disable the Ava overlay before adding captions.");
                 }
                 if(!seq.createCaptionTrack(item,0))throw Error("SRT saved. Import Persian.srt manually.");
             } catch(e) {
-                if(clip)clip.disabled=false;
+                if(clip)for(i=0;i<clip.clips.length;i++)clip.clips[i].disabled=false;
                 throw e;
             }
             return "added";
@@ -174,19 +208,48 @@ var AvaPersianHost = (function () {
             return [settings.videoFrameWidth,settings.videoFrameHeight,Number(seq.end)/254016000000,
                 Number(seq.timebase)/254016000000,state.path,state.clip && state.clip.disabled ? "off":"on"].join("\n");
         },
-        place: function(id,previous,file,activate) {
+        place: function(id,previous,file,activate,cuts) {
             var seq=check(id), state=locate(seq), bin=app.project.rootItem, item, i, before=bin.children.numItems;
             if (!sameFile(previous,state.path) || !isAva(file) || !(new File(file)).exists)
                 throw Error("Timeline changed. Try again.");
+            var step=Number(seq.timebase), old=[], changed=false, c, a, b;
+            if(!cuts || !cuts.length)throw Error("Missing subtitle timings.");
+            for(i=0;i<cuts.length;i++){
+                if(cuts[i][0]<0 || cuts[i][1]<=cuts[i][0] || (i && cuts[i][0]<cuts[i-1][1]))
+                    throw Error("Invalid subtitle timings.");
+            }
             if (state.item) {
                 item=state.item;
-                ensurePrivate(item);
+                ensurePrivate(item,state.clips.length);
+                changed=cuts.length!==state.clips.length;
+                for(i=0;i<state.clips.length;i++){
+                    c=state.clips[i];
+                    a=Math.round(Number(c.start.ticks)/step);
+                    b=Math.round(Number(c.end.ticks)/step);
+                    if(c.inPoint.ticks!=c.start.ticks || !!c.disabled!==!!state.clip.disabled)
+                        throw Error("Restore the Ava clips before updating.");
+                    old.push([a,b]);
+                    if(!cuts[i] || cuts[i][0]!==a || cuts[i][1]!==b)changed=true;
+                }
+                if(changed && state.track.clips.numItems!==old.length)
+                    throw Error("Use a dedicated Ava track to change subtitle timing.");
                 if(state.clip.disabled && !activate)throw Error("Timeline changed. Try again.");
                 if(!item.canChangeMediaPath()) throw Error("Premiere cannot relink this clip.");
                 item.changeMediaPath(file);
                 if(!sameFile(mediaPath(item),file)) throw Error("Premiere could not update the clip.");
                 try { item.refreshMedia(); } catch (_) {}
-                if(activate)state.clip.disabled=false;
+                if(changed){
+                    try {
+                        clearCuts(state.track,item);
+                        insertCuts(state.track,item,cuts,step);
+                    } catch(e) {
+                        item.changeMediaPath(previous);
+                        clearCuts(state.track,item);
+                        insertCuts(state.track,item,old,step);
+                        if(activate)for(i=0;i<old.length;i++)state.track.clips[i].disabled=true;
+                        throw e;
+                    }
+                } else if(activate)for(i=0;i<state.clips.length;i++)state.clips[i].disabled=false;
                 return "updated";
             }
             if (!app.project.importFiles([file],true,bin,false)) throw Error("Premiere could not import the MOV.");
@@ -197,9 +260,8 @@ var AvaPersianHost = (function () {
             if(!item || !sameFile(mediaPath(item),file)) throw Error("Premiere could not import the MOV.");
             state=locate(check(id));
             if(state.path || state.track.clips.numItems) throw Error("Timeline changed. Try again.");
-            state.track.overwriteClip(item,"0");
-            if(state.track.clips.numItems!==1 || !sameFile(mediaPath(state.track.clips[0].projectItem),file))
-                throw Error("Premiere could not place the clip. Check the video track.");
+            try { insertCuts(state.track,item,cuts,step); }
+            catch(e) { clearCuts(state.track,item); throw e; }
             return "added";
         }
     };

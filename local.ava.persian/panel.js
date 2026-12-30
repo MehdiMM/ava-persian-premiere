@@ -250,9 +250,10 @@
         });
         if(cancel)throw Error('Cancelled.');
         el('stop').hidden=true;
-        await host('place',id,previous,file,!!job.activate);
+        await host('place',id,previous,file,!!job.activate,
+            cues.map(c=>[Math.round(c.start/geo.frame),Math.round(c.end/geo.frame)]));
         localStorage.setItem(captionKey(id),'');
-        status(previous?tr('Updated the same subtitle clip.','همون کلیپ زیرنویس به‌روز شد.'):tr('Centered subtitles added.','زیرنویس وسط‌چین اضافه شد.'));
+        status(previous?tr('Updated subtitle clips.','کلیپ‌های زیرنویس به‌روز شدن.'):tr('Centered subtitles added.','زیرنویس وسط‌چین اضافه شد.'));
     }
     ui.onApply=el('apply').onclick=async()=>{
         if(busy||ui.isSrt())return;

@@ -61,7 +61,7 @@ C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
 
 با دکمه‌ی **FA** بالای پنل، منوها فارسی می‌شن. توی حالت ویدیوی استایل‌دار، از تب **استایل** روی کلاسیک، پاپ، نعنایی یا نئون بزن تا همه‌ی زیرنویس‌ها یک‌جا عوض بشن. برای تغییر بیشتر، فونت، اندازه، رنگ متن، دورخط، پس‌زمینه و سایه رو تنظیم کن و «اعمال روی همه‌ی زیرنویس‌ها» رو بزن. جای متن وسط تصویر، نزدیک پایین کادر، ثابت می‌مونه.
 
-توی حالت استایل‌دار، فایل MOV و فایل زمان‌بندی کنارش رو نگه دار. توی هر دو حالت یه نسخه‌ی SRT هم ذخیره می‌شه.
+توی حالت استایل‌دار، هر بخش SRT یه کلیپ جدا روی تایم‌لاینه. فایل MOV و فایل زمان‌بندی کنارش رو نگه دار. توی هر دو حالت یه نسخه‌ی SRT هم ذخیره می‌شه.
 
 اگه آوا توی منو نبود، ممکنه لازم باشه حالت توسعه‌ی CEP رو فعال کنی. [راهنمای نصب](INSTALL.md)
 
@@ -78,7 +78,7 @@ Portrait sequences show **Text placement**. Choose **Instagram Reels** or **YouT
 Choose one output at the top of the panel. Ava remembers your choice.
 
 - **SRT captions** adds a native Premiere caption track. Edit text, timing and typography in Premiere. No empty video track is required.
-- **Styled overlay** renders one transparent video clip with Ava’s fonts and Reel presets. Leave an empty, unlocked video track above your footage on the first run.
+- **Styled overlay** places a separate transparent video clip for each SRT cue with Ava’s fonts and Reel presets. Leave an empty, unlocked video track above your footage on the first run.
 
 Use **Use saved timings** with the sequence’s Words.json to skip recognition. When switching to SRT, Ava asks before disabling its visible overlay. Hide any previous native caption track before creating another output. Premiere controls native tracks and Ava cannot remove them automatically.
 
@@ -87,7 +87,7 @@ Use **Use saved timings** with the sequence’s Words.json to skip recognition. 
 3. Check the automatic range indicator. **Selection** overrides **In / Out**, including clips outside the marks. Linked or overlapping clips count once. Gaps between separate selections stay empty. Clear the selection to use In / Out, or clear both to use the full sequence.
 4. Choose **Full sentence** or **Build word by word**. In build mode each word appears as spoken and stays until the next group. The slider sets a maximum of 3–10 words, initially 5. Sentence endings and pauses can start a new group sooner.
 5. Mute unwanted tracks and click **Transcribe**. Premiere exports a temporary full mix without changing marks. The recognizer reads only the displayed time ranges. All audible tracks within those times are included. Keep the sequence unchanged until the subtitles appear.
-6. Switch languages with **EN / FA**. In overlay mode, use **Style** to adjust the entire subtitle clip, even after reopening the panel.
+6. Switch languages with **EN / FA**. In overlay mode, use **Style** to adjust all subtitle clips, even after reopening the panel.
 
 ## Vertical video
 
@@ -99,9 +99,9 @@ The green rectangle is an estimate. Ava targets 56% of frame height for Reels an
 
 ![Four Persian subtitle styles, Classic and Pop above Mint and Neon](docs/presets.png)
 
-In Styled overlay mode, Ava renders one transparent QuickTime clip aligned to the sequence. **Style** updates that clip in place, keeping text horizontally centered. Standard placement uses 78% of frame height. Click **Classic**, **Pop**, **Mint** or **Neon** to restyle all captions. Customize font, size, text and outline colors, stroke width, box color and opacity, bold and shadow, then click **Apply to all captions**. A preset chosen before transcription becomes the starting style.
+In Styled overlay mode, Ava uses one transparent QuickTime file with separate timeline clips at the SRT cuts. Gaps stay empty. **Style** updates all clips together, keeping text horizontally centered. Standard placement uses 78% of frame height. Click **Classic**, **Pop**, **Mint** or **Neon** to restyle all captions. Customize font, size, text and outline colors, stroke width, box color and opacity, bold and shadow, then click **Apply to all captions**. A preset chosen before transcription becomes the starting style.
 
-Keep the MOV and its matching MOV.json together. Each update writes a new media file and relinks the same timeline clip. Do not delete media referenced by saved projects.
+Keep the MOV and its matching MOV.json together. Each update writes a new media file and relinks the shared media. Changing cue timing rebuilds the clips on the dedicated Ava track. Do not delete media referenced by saved projects.
 
 Styled overlays include **Noto Sans Arabic**, **Vazirmatn**, **Lalezar** and **Jomhuria** offline. Each [font folder](local.ava.persian/fonts) contains its own SIL Open Font License. These files are loaded inside Ava. If you also want the fonts in Premiere’s native SRT controls, install the TTF files in Windows and restart Premiere.
 

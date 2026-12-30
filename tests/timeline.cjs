@@ -13,13 +13,16 @@ const seq={sequenceID:1,end:String(15*254016000000),timebase:254016000000/25,
 };
 let relinks=0;
 const video={clips:{numItems:0},isMuted:()=>false,overwriteClip(item,at){
- assert.equal(at,'0'); assert.equal(this.clips.numItems,0);
- this.clips[0]={projectItem:item,start:{seconds:0},end:{seconds:15}};this.clips.numItems=1;
+ const list=this.clips;
+ const time=ticks=>({ticks,seconds:Number(ticks)/254016000000});
+ list[list.numItems++]={projectItem:item,start:time(at),inPoint:time(item.a),end:time(item.b),disabled:false,
+ remove(){const i=--list.numItems;assert.equal(list[i],this);delete list[i]}};
 }};
 seq.videoTracks={numTracks:1,0:video};
 const app={path:'C:/Program Files/Adobe/Adobe Premiere Pro 2027',project:{documentID:'fake',rootItem:{children:{numItems:0}},activeSequence:seq,
  sequences:{numSequences:1,0:seq},
- importFiles([file],_,bin){imports.push(file);bin.children[bin.children.numItems++]={nodeId:'ava1',name:path.basename(file),getMediaPath:()=>file,
+ importFiles([file],_,bin){imports.push(file);bin.children[bin.children.numItems++]={nodeId:String(imports.length),
+ setInPoint(a){this.a=a},setOutPoint(b){this.b=b},clearInPoint(){delete this.a},clearOutPoint(){delete this.b},name:path.basename(file),getMediaPath:()=>file,
  canChangeMediaPath:()=>true,changeMediaPath(f){file=f;relinks++;}};return true}}};
 const host=vm.createContext({app,File:function(f){this.fsName=f;this.exists=fs.existsSync(f);this.name=path.basename(f)},ProjectItemType:{BIN:2}});
 function run(file,ctx){vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx)}
@@ -61,6 +64,37 @@ assert.equal(fmt.captions(input,.04,0).length,2);
 assert.equal(fmt.captions(input,.04,5)[3].text,'چهار');
 assert.deepEqual(fmt.merge(input,[[2,4]],[]).map(p=>[p.start,p.end]),[[1,2],[4,5]]);
 console.log('Scope, timing, sentence boundaries, all group sizes and range merging passed.');
+function testCuts(){
+ const api=host.AvaPersianHost,id=api.info().split('\n')[0];
+ const file=n=>'/tmp/AvaOverlay-123-'+n+'.mov';
+ const File=host.File;
+ host.File=function(f){this.exists=true;this.name=path.basename(f)};
+ const cuts=[[5,10],[10,18],[50,60]];
+ api.place(id,'',file(1),false,[[0,375]]);
+ api.place(id,file(1),file(2),false,cuts);
+ assert.equal(video.clips.numItems,3);
+ cuts.forEach(([a,b],i)=>{
+    const c=video.clips[i];
+    assert.equal(c.start.ticks,String(a*seq.timebase));
+    assert.equal(c.inPoint.ticks,c.start.ticks);
+    assert.equal(c.end.ticks,String(b*seq.timebase));
+ });
+ const first=video.clips[0];
+ api.place(id,file(2),file(3),false,cuts);
+ assert.equal(video.clips[0],first);
+ seq.createCaptionTrack=()=>false;
+ assert.throws(()=>api.captions(id,'test.srt',file(3)),/SRT saved/);
+ for(let i=0;i<3;i++)assert.equal(video.clips[i].disabled,false);
+ seq.createCaptionTrack=()=>true;
+ api.captions(id,'test.srt',file(3));
+ for(let i=0;i<3;i++)assert(video.clips[i].disabled);
+ api.place(id,file(3),file(4),true,cuts);
+ for(let i=0;i<3;i++)assert.equal(video.clips[i].disabled,false);
+ video.clips={numItems:0};imports=[];relinks=0;host.File=File;
+ app.project.rootItem.children={numItems:0};
+ console.log('Legacy conversion, adjacent cuts, gaps, restyling and SRT switching passed.');
+}
+testCuts();
 async function integration(){
  const els={},storage={avaWav:process.argv[2]},tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'ava-test-'));
  const ctx=vm.createContext({setInterval(){},setTimeout,window:{
@@ -76,16 +110,17 @@ async function integration(){
  assert(actual.some(w=>w.start<4)&&actual.some(w=>w.start>=10));
  assert(actual.every(w=>(w.start>=1&&w.end<=4)||(w.start>=10&&w.end<=14)));
  assert.deepEqual(marks,[3,8]);
- const original=video.clips[0];
+ const first=video.clips[0];
  els.mode.value='build';
  await els.apply.onclick();
  assert.equal(relinks,1,els.status.textContent);
- const replacement=original.projectItem.getMediaPath();
+ const original=video.clips[0];
+ const replacement=first.projectItem.getMediaPath();
  assert.notEqual(replacement,imports[0]);assert(fs.existsSync(replacement+'.json'));
  run('panel.js',ctx);
  await ctx.window.AvaUI.onApply();
  assert.equal(relinks,2,els.status.textContent);assert.equal(imports.length,1);assert.equal(exportsMade,1);
- assert.equal(video.clips[0],original);assert.equal(video.clips.numItems,1);
+ assert.equal(video.clips[0],original);assert(video.clips.numItems>=2);
  selected=[original];assert.equal(scope(),'marks|0.04|3,8');
  video.clips[1]=original;video.clips.numItems=2;
  await ctx.window.AvaUI.onApply();assert.match(els.status.textContent,/Multiple Ava/);
@@ -96,7 +131,7 @@ async function integration(){
  ctx.window.cep={fs:{showOpenDialog:()=>({err:0,data:[path.join(dir,'Words.json')]})}};
  ctx.window.confirm=()=>true;
  await els.reuse.onclick();
- assert.equal(imports.length,2,els.status.textContent);assert.equal(video.clips.numItems,1);
+ assert.equal(imports.length,2,els.status.textContent);assert(video.clips.numItems>=2);
  assert.equal(exportsMade,1);
  await els.reuse.onclick();assert.equal(imports.length,2);
  const current=video.clips[0].projectItem;
